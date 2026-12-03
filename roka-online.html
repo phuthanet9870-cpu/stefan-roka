@@ -1,0 +1,1225 @@
+<title>ROKA Online</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* Layout: full-bleed pixel canvas, floating HUD, one tabbed window on the right (bottom sheet on phones) */
+:root{
+  --bg:#0b0f1d; --panel:#151a2e; --panel2:#1d2440; --line:#36406a; --fg:#ecebf6; --mut:#9aa3c7;
+  --gold:#f2c14e; --hp:#e0524f; --sp:#4f8be0; --exp:#8bd36a; --job:#c58bf0; --ok:#6fd08c; --bad:#ff7a73;
+  --disp:'Pixelify Sans','Noto Sans Thai',system-ui,sans-serif; --body:'Noto Sans Thai',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:13px;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#app{position:fixed;inset:0;background:var(--bg)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;background:#0b0f1d}
+.pad{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+#plate{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:max(10px,env(safe-area-inset-top,0px));width:min(250px,56vw);background:#10152aD9;border:2px solid var(--line);padding:7px 9px;display:grid;gap:4px}
+#plate .nm{font-family:var(--disp);font-size:15px;display:flex;justify-content:space-between;gap:6px}
+#plate .nm small{color:var(--mut);font-family:var(--body);font-size:11px}
+.bar{height:11px;background:#05070f;border:1px solid #000;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;display:block}
+.bar b{position:absolute;inset:0;font-size:9px;line-height:10px;text-align:center;font-weight:600;text-shadow:0 0 2px #000,0 0 2px #000;font-variant-numeric:tabular-nums}
+.bar.thin{height:6px}
+#autoBadge{display:none;font-size:11px;color:#06240f;background:var(--ok);padding:1px 6px;font-weight:700;width:max-content}
+#dps{font-size:10px;color:var(--mut);font-variant-numeric:tabular-nums}
+#topr{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));display:grid;gap:4px;justify-items:end}
+#mm{width:120px;height:120px;border:2px solid var(--line);background:#05070f;image-rendering:pixelated}
+#mapName{background:#10152aD9;border:2px solid var(--line);padding:2px 8px;font-family:var(--disp);font-size:13px}
+#clock{font-size:11px;color:var(--mut);background:#10152aB0;padding:1px 6px}
+#fps{font-size:10px;color:var(--mut);background:#10152aB0;padding:1px 6px;display:none;text-align:right;line-height:1.35}
+#chat{position:absolute;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 62px);width:min(360px,60vw);max-height:22vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:11.5px;line-height:1.4;pointer-events:none}
+#chat div{background:#0a0e1bB8;padding:1px 6px;margin-top:1px;text-shadow:0 0 2px #000}
+.c-sys{color:#cfd6ff}.c-gain{color:var(--exp)}.c-rare{color:var(--gold);font-weight:700}.c-bad{color:var(--bad)}.c-chat{color:#cfe9ff}.c-skill{color:#c9b3ff}
+#hotbar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom,0px));display:flex;gap:3px;max-width:100vw;padding:0 4px}
+.hs{width:42px;height:42px;background:#10152aE6;border:2px solid var(--line);position:relative;display:grid;place-items:center;flex:none;overflow:hidden}
+.hs.on:hover{border-color:var(--gold)}
+.hs .k{position:absolute;left:2px;top:0;font-size:9px;color:var(--mut);font-weight:700;z-index:2;text-shadow:0 0 2px #000}
+.hs .q{position:absolute;right:2px;bottom:0;font-size:10px;font-weight:700;z-index:2;text-shadow:0 0 2px #000,0 0 2px #000}
+.hs .cdm{position:absolute;left:0;right:0;bottom:0;background:#000A;z-index:1}
+.hs.bind{border-color:var(--gold);animation:bl 0.8s infinite alternate}
+@keyframes bl{to{background:#3a2d10}}
+.ic{display:inline-grid;place-items:center;width:30px;height:30px;font-family:var(--disp);font-size:13px;font-weight:700;color:#fff;text-shadow:1px 1px 0 #0008;border:1px solid #0008;flex:none}
+.ic.sm{width:24px;height:24px;font-size:11px}
+#dock{position:absolute;right:max(8px,env(safe-area-inset-right,0px));top:calc(max(10px,env(safe-area-inset-top,0px)) + 190px);display:grid;gap:3px}
+#dock button{width:44px;height:30px;background:#10152aE6;border:2px solid var(--line);font-size:11px;font-weight:600;padding:0}
+#dock button:hover,#dock button.act{border-color:var(--gold);color:var(--gold)}
+#target{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(240px,40vw);background:#10152aD9;border:2px solid #8a3a3a;padding:4px 8px;display:none;text-align:center}
+#target .t{font-size:12px;font-weight:600}
+#target small{color:var(--mut);font-size:10px}
+#win{position:absolute;right:max(60px,calc(env(safe-area-inset-right,0px) + 56px));top:max(10px,env(safe-area-inset-top,0px));bottom:70px;width:min(520px,calc(100vw - 130px));background:var(--panel);border:2px solid var(--line);display:none;flex-direction:column;box-shadow:0 8px 40px #000A;z-index:20}
+#win.open{display:flex}
+.wh{display:flex;align-items:stretch;background:var(--panel2);border-bottom:2px solid var(--line)}
+#tabs{display:flex;flex:1;overflow-x:auto;scrollbar-width:none}
+#tabs button{background:none;border:0;padding:8px 10px;font-weight:600;color:var(--mut);white-space:nowrap;border-bottom:3px solid transparent}
+#tabs button.act{color:var(--gold);border-bottom-color:var(--gold)}
+#wx{background:none;border:0;width:38px;font-size:16px;color:var(--mut)}
+#wb{flex:1;overflow:auto;padding:10px;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+#wb h3{font-family:var(--disp);font-size:15px;margin:12px 0 6px;color:var(--gold);font-weight:700}
+#wb h3:first-child{margin-top:0}
+#wb p{margin:4px 0;line-height:1.5}
+.mut{color:var(--mut)}.gold{color:var(--gold)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.row{display:flex;gap:8px;align-items:center;padding:5px 6px;border:1px solid var(--line);background:#12172a;margin-bottom:3px}
+.row .g{flex:1;min-width:0}
+.row .g b{display:block;font-weight:600}
+.row .g small{color:var(--mut);display:block;font-size:11px;line-height:1.35}
+.btn{background:var(--panel2);border:2px solid var(--line);padding:4px 9px;font-weight:600;font-size:12px}
+.btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:#4a3a10;border-color:var(--gold);color:var(--gold)}
+.btn.sm{padding:2px 7px;font-size:11px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:3px 6px;background:#12172a;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.stat b{font-weight:600}
+.pill{display:inline-block;font-size:10px;padding:0 6px;border:1px solid var(--line);color:var(--mut);margin-right:3px}
+input[type=text],input[type=number],select{background:#0a0e1b;border:2px solid var(--line);color:var(--fg);padding:5px 8px;font:inherit;width:100%;user-select:text;-webkit-user-select:text}
+input[type=range]{width:100%;accent-color:var(--gold)}
+label.chk{display:flex;gap:6px;align-items:center;padding:3px 0}
+.hint{font-size:11px;color:var(--mut);line-height:1.5}
+.cl{display:flex;gap:6px;align-items:center;padding:2px 0;font-size:12px}
+.cl i{width:14px;height:14px;border:2px solid var(--line);display:inline-block;flex:none}
+.cl.d i{background:var(--ok);border-color:var(--ok)}
+.cl.d{color:var(--ok)}
+#load,#death{position:absolute;inset:0;display:none;place-items:center;background:#05070fEE;z-index:50;text-align:center}
+#load.on,#death.on{display:grid}
+#load .lb{width:min(300px,70vw);height:12px;border:2px solid var(--line);margin:12px auto 0;background:#05070f}
+#load .lb i{display:block;height:100%;background:var(--gold);width:0}
+#death h2{font-family:var(--disp);color:var(--bad);font-size:34px;margin:0 0 8px}
+#title{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,#243063 0,#0b0f1d 62%);z-index:60;overflow:auto;touch-action:pan-y}
+#title .in{max-width:760px;margin:0 auto;padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+#title h1{font-family:var(--disp);font-size:clamp(30px,8vw,52px);margin:8px 0 0;letter-spacing:1px;color:var(--gold);text-shadow:3px 3px 0 #000}
+#title .sub{color:var(--mut);margin:2px 0 18px}
+.cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 14px}
+.cc{background:var(--panel);border:2px solid var(--line);padding:8px;text-align:left;display:grid;gap:4px;justify-items:start}
+.cc canvas{image-rendering:pixelated;background:#1d2440;width:64px;height:80px}
+.cc.sel{border-color:var(--gold);background:#2a2412}
+.cc.lock{opacity:.45;cursor:not-allowed}
+.cc b{font-family:var(--disp);font-size:14px}
+.cc small{color:var(--mut);font-size:11px;line-height:1.4}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.sw button{width:28px;height:28px;border:2px solid var(--line);padding:0}
+.sw button.sel{border-color:#fff;outline:2px solid var(--gold)}
+@media (max-width:640px){
+  #win{left:0;right:0;top:auto;bottom:0;width:auto;height:62vh;border-width:2px 0 0}
+  #dock{top:auto;bottom:calc(max(8px,env(safe-area-inset-bottom,0px)) + 50px);right:max(6px,env(safe-area-inset-right,0px));grid-template-columns:repeat(4,38px)}
+  #dock button{width:38px;font-size:10px}
+  #chat{width:62vw;bottom:calc(max(8px,env(safe-area-inset-bottom,0px)) + 100px);max-height:16vh}
+  .hs{width:31px;height:38px}
+  #hotbar{gap:2px}
+  #mm{width:84px;height:84px}
+  .grid2{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.hs.bind{animation:none}}
+</style>
+
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div id="plate">
+    <div class="nm"><span id="hNm">-</span><small id="hLv"></small></div>
+    <div class="bar"><i id="bHp" style="background:var(--hp)"></i><b id="tHp"></b></div>
+    <div class="bar"><i id="bSp" style="background:var(--sp)"></i><b id="tSp"></b></div>
+    <div class="bar thin" title="Base EXP"><i id="bEx" style="background:var(--exp)"></i></div>
+    <div class="bar thin" title="Job EXP"><i id="bJx" style="background:var(--job)"></i></div>
+    <div id="autoBadge">AUTO HUNT ทำงานอยู่</div>
+    <div id="dps"></div>
+  </div>
+  <div id="target"><div class="t" id="tgName"></div><div class="bar"><i id="tgBar" style="background:var(--hp)"></i><b id="tgTxt"></b></div><small id="tgInfo"></small></div>
+  <div id="topr">
+    <canvas id="mm" width="120" height="120"></canvas>
+    <div id="mapName"></div>
+    <div id="clock"></div>
+    <div id="fps"></div>
+  </div>
+  <div id="dock"></div>
+  <div id="chat"></div>
+  <div id="hotbar"></div>
+  <div id="win"><div class="wh"><div id="tabs"></div><button id="wx" aria-label="ปิด">✕</button></div><div id="wb"></div></div>
+  <div id="load"><div><div style="font-family:var(--disp);font-size:22px" id="loadT">กำลังโหลด…</div><div class="lb"><i id="loadB"></i></div><div class="hint" id="loadS" style="margin-top:6px"></div></div></div>
+  <div id="death"><div><h2>คุณพ่ายแพ้</h2><p class="mut" id="deathT"></p><button class="btn pri" id="respawn" style="padding:8px 22px;font-size:14px">กลับเกิดที่นครหลวง ROKA</button></div></div>
+  <div id="title"><div class="in">
+    <div class="mut" style="font-size:11px;letter-spacing:2px">ROKA ONLINE · เวอร์ชันทดสอบเล่นได้ (Playtest Build 0.1)</div>
+    <h1>Awakening of the Four Realms</h1>
+    <div class="sub">2D Pixel Art Top-down MMORPG · สร้างจากเอกสาร Game Systems V2.4 · ตัวคูณ EXP/ดรอปในเดโมปรับได้ที่แท็บ Dev</div>
+    <h3 style="font-family:var(--disp);color:var(--gold);margin:6px 0">1. เลือกอาชีพ</h3>
+    <div class="cls" id="clsList"></div>
+    <h3 style="font-family:var(--disp);color:var(--gold);margin:6px 0">2. ตั้งชื่อและรูปลักษณ์</h3>
+    <input type="text" id="inName" maxlength="14" value="Awakener" aria-label="ชื่อตัวละคร" style="max-width:300px">
+    <div class="hint" style="margin:8px 0 2px">สีผม</div><div class="sw" id="swHair"></div>
+    <div class="hint" style="margin:0 0 2px">สีผิว</div><div class="sw" id="swSkin"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+      <button class="btn pri" id="btnStart" style="padding:10px 26px;font-size:15px">เริ่มผจญภัย</button>
+      <button class="btn" id="btnLoad" style="display:none;padding:10px 20px;font-size:14px">โหลดเซฟเดิม</button>
+    </div>
+    <h3 style="font-family:var(--disp);color:var(--gold);margin:22px 0 6px">ควบคุม</h3>
+    <p class="hint">คลิก/แตะพื้น = เดิน · คลิกมอนสเตอร์ = โจมตีต่อเนื่อง · คลิก NPC = คุย · คลิกของที่ตก = เก็บ · WASD/ลูกศร = เดิน · 1–9, 0 = สกิล/ไอเทม · Tab = เปลี่ยนเป้าหมาย · C สถานะ · K สกิล · I กระเป๋า · H ล่า · A Auto Hunt · M แผนที่ · ` (backtick) = Dev · Esc = ปิดหน้าต่าง</p>
+    <p class="hint">เนื้อหาในเดโม: 5 แมพ (ROKA เมือง + ทุ่งหญ้าเขียว + ป่าเห็ด + ถ้ำหมาป่า + สุสานอัศวิน), 4 อาชีพ + Awakening I, สกิล ~40 ตัว, มอนสเตอร์ 12 ชนิด + บอส 4 ตัว, ไอเทม/ตีบวก/การ์ด, Hunt Board, Auto Hunt, ตลาด NPC, วาร์ป, กลางวัน/กลางคืน ผู้เล่นอื่นในเดโมเป็นตัวจำลองเพื่อดูบรรยากาศ ไม่ใช่ผู้เล่นจริง (ตาม S77)</p>
+  </div></div>
+</div>
+
+<script>
+'use strict';
+/* ============ util ============ */
+const TS=32, VER='0.1-playtest';
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1)), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>Math.floor(n).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const srng=seed=>{let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}};
+const hash=(x,y)=>{let h=(x*374761393+y*668265263)>>>0;h=(h^(h>>>13))*1274126177>>>0;return (h^(h>>>16))/4294967296};
+const sto={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ============ data: elements ============ */
+const ELN={neutral:'เป็นกลาง',fire:'ไฟ',water:'น้ำ',wind:'ลม',earth:'ดิน',holy:'ศักดิ์สิทธิ์',dark:'มืด',poison:'พิษ',ghost:'วิญญาณ',undead:'อันเดด'};
+const ELC={neutral:'#9aa3c7',fire:'#e8663a',water:'#4f8be0',wind:'#6fd08c',earth:'#a8794a',holy:'#f2c14e',dark:'#7a4aa8',poison:'#9acb3a',ghost:'#b0a8e8',undead:'#6a7a6a'};
+const RACE={formless:'ไร้รูป',beast:'สัตว์',plant:'พืช',insect:'แมลง',undead:'อันเดด',demon:'ปีศาจ'};
+function elemMul(a,d){
+  if(a==='neutral')return d==='ghost'?.5:1;
+  const strong={fire:'earth',water:'fire',wind:'water',earth:'wind'};
+  if(strong[a]===d)return 1.5;
+  if(strong[d]===a)return .6;
+  if(a===d)return a==='ghost'?1.5:.25;
+  if(a==='holy'){return d==='undead'?1.75:d==='dark'?1.5:1}
+  if(a==='dark'){return d==='holy'?1.5:d==='undead'?0.3:1}
+  if(a==='undead'){return d==='holy'?1.5:1}
+  if(a==='poison'){return d==='undead'?.4:1}
+  return 1;
+}
+
+/* ============ data: classes ============ */
+const CLS={
+  knight:{n:'Holy Sword Knight',th:'นักดาบอัศวินศักดิ์สิทธิ์',role:'Physical DPS / Tank',col:'#c3cad8',acc:'#e0b84a',st:{str:15,agi:8,vit:14,int:3,dex:8,luk:5},hp:24,spl:3,range:46,w:'sword',desc:'ดาบ หอก โล่ ตีหนัก ทน อยู่ด่านหน้า'},
+  archer:{n:'Wind Elf Archer',th:'เอลฟ์นักธนูแห่งสายลม',role:'Ranged DPS / Trap',col:'#4f9a5a',acc:'#d8e6a0',st:{str:6,agi:14,vit:8,int:5,dex:16,luk:8},hp:17,spl:4,range:200,w:'bow',desc:'ยิงเร็ว คริติคอล กับดักและเหยี่ยว'},
+  mage:{n:'Royal Arcane Mage',th:'นักเวทแห่งเมืองหลวง',role:'Magic DPS / AOE / CC',col:'#5a5fc2',acc:'#9ad0ff',st:{str:3,agi:6,vit:6,int:18,dex:12,luk:5},hp:12,spl:6,range:210,w:'staff',magic:true,desc:'ไฟ น้ำแข็ง สายฟ้า ระเบิดกว้าง แต่เปราะบาง'},
+  priest:{n:'Divine Priest',th:'นักบวชศักดิ์สิทธิ์',role:'Heal / Support / Holy DPS',col:'#efe8d8',acc:'#f2c14e',st:{str:6,agi:6,vit:10,int:14,dex:10,luk:8},hp:15,spl:5,range:180,w:'mace',magic:true,desc:'ฮีล บัฟ แสงศักดิ์สิทธิ์ ปราบอันเดด'}
+};
+const HAIRS=['#2b1d12','#d9a441','#c2452d','#e9e4d6','#3a6bd1','#7a3aa8'], SKINS=['#f1c9a0','#e0a878','#b9805a','#7a523a'];
+
+/* ============ data: items ============ */
+const IT={};
+function addIt(id,o){IT[id]=Object.assign({id,w:1,p:1,t:'etc'},o)}
+const U=(id,n,o)=>addIt(id,Object.assign({n,t:'use'},o));
+U('red_pot','ยาแดง',{heal:70,w:2,p:35,buy:45,d:'ฟื้น HP 70'});
+U('orange_pot','ยาส้ม',{heal:220,w:3,p:120,buy:150,d:'ฟื้น HP 220'});
+U('white_pot','ยาขาว',{heal:600,w:4,p:350,buy:420,d:'ฟื้น HP 600'});
+U('blue_pot','ยาน้ำเงิน',{sp:60,w:2,p:80,buy:100,d:'ฟื้น SP 60'});
+U('butterfly','ปีกผีเสื้อ',{wing:'town',w:1,p:150,buy:300,d:'วาร์ปกลับนครหลวง ROKA'});
+U('fly_wing','ปีกแมลงวัน',{wing:'rand',w:1,p:30,buy:60,d:'วาร์ปสุ่มในแมพ'});
+addIt('crystal',{n:'ผลึกตีบวก',p:250,buy:500,w:1,d:'วัสดุสำหรับตีบวกที่ NPC'});
+const E=(id,n,o)=>addIt(id,Object.assign({n,t:'eq',w:5},o));
+const ETC=[['jellopy','เจลโลปี',1,6,'#9ad0ff'],['slime_gel','เมือกสไลม์',1,14,'#7fd3f0'],['rabbit_fur','ขนกระต่าย',1,18,'#f4eee0'],['boar_tusk','เขี้ยวหมูป่า',2,30,'#e8e0c0'],
+ ['spore','สปอร์เห็ด',1,26,'#c05050'],['poison_spore','สปอร์พิษ',1,40,'#9acb3a'],['bee_sting','เหล็กในผึ้ง',1,48,'#e8c030'],['bat_wing','ปีกค้างคาว',1,60,'#8a6aa8'],
+ ['wolf_fang','เขี้ยวหมาป่า',2,85,'#d8d8e0'],['claw','กรงเล็บมนุษย์หมาป่า',2,120,'#a0a0b0'],['bandage','ผ้าพันแผลเน่า',1,70,'#b8a888'],['bone','เศษกระดูก',2,110,'#e8e8d8'],
+ ['ecto','อีโคพลาสซึม',1,180,'#b0a8e8'],['king_crown','มงกุฎเมือกจิ๋ว',3,1500,'#f2c14e'],['mush_heart','หัวใจเห็ด',3,2600,'#c05050'],['alpha_fur','ขนจ่าฝูง',3,4800,'#ffffff'],['lich_dust','ผงผลึกลิช',3,9000,'#9a6ad8'],
+ ['trial_seal','ตราทดสอบ Awakening',1,0,'#f2c14e']];
+ETC.forEach(([id,n,w,p,c])=>addIt(id,{n,t:'etc',w,p,col:c,d:id==='trial_seal'?'ใช้ที่ Awakening Master (ได้จากมอนสเตอร์ Lv.15+)':'วัสดุ/ของเก็บ ขายให้ NPC ได้'}));
+const CARDS={
+  slime_card:{n:'การ์ดสไลม์ชมพู',b:{hpPct:10},d:'MaxHP +10%'},
+  mush_card:{n:'การ์ดเห็ดป่า',b:{vit:3,def:3},d:'VIT +3, DEF +3'},
+  wolf_card:{n:'การ์ดหมาป่า',b:{agi:4,flee:6},d:'AGI +4, FLEE +6'},
+  skel_card:{n:'การ์ดอัศวินโครงกระดูก',b:{atkPct:8,matkPct:8,hit:5},d:'ATK/MATK +8%, HIT +5'},
+  lich_card:{n:'การ์ดลิชอัศวิน',b:{atkPct:12,matkPct:12,crit:5},d:'ATK/MATK +12%, CRIT +5'},
+};
+Object.entries(CARDS).forEach(([id,c])=>addIt(id,{n:c.n,t:'card',w:1,p:2000,b:c.b,d:c.d,rare:1,col:'#f2c14e'}));
+const WN={knight:['ดาบสั้น','ดาบเหล็กกล้า','ดาบศักดิ์สิทธิ์','ดาบราชันย์'],archer:['ธนูไม้','ธนูยาว','ธนูสายลม','ธนูนภา'],mage:['คทาไม้','คทาเวท','คทาเพลิง','คทาอาร์เคน'],priest:['กระบองไม้','คทาศักดิ์สิทธิ์','กระบองแสง','คทามหาเทพ']};
+const WA=[22,58,110,185], WLV=[1,20,40,60], WP=[120,3800,16000,64000];
+Object.keys(CLS).forEach(c=>WN[c].forEach((n,i)=>{const mg=!!CLS[c].magic;
+  E(`w_${c}_${i}`,n,{slot:'weapon',cls:c,tier:i,lv:WLV[i],atk:mg?Math.round(WA[i]*.35):WA[i],matk:mg?WA[i]:0,p:WP[i],buy:i<2?WP[i]*1.2:0,w:i+3,rare:i>=2,d:`อาวุธ ${CLS[c].n} ขั้น ${i+1}`});}));
+E('w_wolf_sword','ดาบเขี้ยวหมาป่า',{slot:'weapon',cls:'knight',tier:1,lv:20,atk:74,matk:0,p:5200,rare:1,w:5,d:'ดรอปหายากจาก Wild Wolf (ตามเอกสาร S26)'});
+const AN=['เสื้อผ้า','เกราะหนัง','เกราะเหล็ก','เกราะสวรรค์'], AD=[4,14,30,52], AP=[80,2800,12000,48000];
+AN.forEach((n,i)=>E(`a_${i}`,n,{slot:'armor',tier:i,lv:WLV[i],def:AD[i],mdef:Math.round(AD[i]*.5),p:AP[i],buy:i<2?AP[i]*1.2:0,w:i+4,rare:i>=2,d:`ชุดเกราะขั้น ${i+1} ใช้ได้ทุกอาชีพ`}));
+E('ring_0','แหวนกำลัง',{slot:'acc',lv:10,b:{str:3,atk:5},p:1500,buy:2000,w:1,d:'STR +3, ATK +5'});
+E('ring_1','แหวนปัญญา',{slot:'acc',lv:10,b:{int:3,matk:6},p:1500,buy:2000,w:1,d:'INT +3, MATK +6'});
+E('ring_2','แหวนสายลม',{slot:'acc',lv:10,b:{agi:3,dex:2,flee:4},p:1500,buy:2000,w:1,d:'AGI +3, DEX +2, FLEE +4'});
+E('amulet_wolf','เครื่องรางเขี้ยวหมาป่า',{slot:'acc',lv:15,b:{str:4,agi:4,hit:6},p:4200,rare:1,w:1,d:'STR/AGI +4, HIT +6 (ดรอป)'});
+E('amulet_bone','เครื่องรางกระดูกศักดิ์สิทธิ์',{slot:'acc',lv:30,b:{vit:5,int:5,def:8,mdef:8},p:9000,rare:1,w:1,d:'VIT/INT +5, DEF/MDEF +8 (ดรอป)'});
+
+const SLOTN={weapon:'อาวุธ',armor:'เกราะ',acc:'เครื่องประดับ',card:'การ์ด'};
+const refRate=r=>[100,100,100,100,70,60,50,40,35,30,25,20,15,12,10][r]||0; // ตีบวก +r → +r+1 (ค่าทดสอบ ตาม S35 TBD)
+const refCost=r=>Math.round(400*Math.pow(r+1,1.7));
+
+/* ============ data: skills ============ */
+const SK={};
+function S(id,o){SK[id]=Object.assign({id,tier:0,max:10,kind:'melee',el:'neutral',sp:()=>0,cd:0,range:0,cast:0,pre:null,hits:()=>1,mult:()=>1},o)}
+/* Knight */
+S('sword_m',{n:'Sword Mastery',cls:'knight',kind:'passive',ic:'SM',pas:r=>({atk:4*r}),d:'ATK +4 ต่อแรงค์'});
+S('bash',{n:'Bash',cls:'knight',ic:'BA',el:'neutral',sp:r=>6+r,cd:800,range:50,mult:r=>1.3+.2*r,fx:r=>({t:'stun',c:3+r*3,d:1500}),d:'ฟาดแรง มีโอกาสสตัน'});
+S('magnum',{n:'Magnum Burst',cls:'knight',kind:'aoeSelf',ic:'MB',el:'fire',sp:r=>14+2*r,cd:2200,rad:100,mult:r=>.9+.18*r,pre:{bash:5},d:'ระเบิดไฟรอบตัว (ต้อง Bash 5)'});
+S('provoke',{n:'Provoke',cls:'knight',kind:'debuff',ic:'PV',max:5,sp:r=>8,cd:2500,range:170,fx:r=>({t:'prov',c:100,d:20000,v:5+5*r}),d:'ยั่วยุ ลด DEF เป้าหมาย 5+5r% ดึงความสนใจ'});
+S('endure',{n:'Endure',cls:'knight',kind:'buff',ic:'EN',max:5,sp:r=>10,cd:6000,dur:r=>(20+8*r)*1000,buff:r=>({def:8*r,mdef:4*r}),d:'DEF +8/แรงค์ ชั่วคราว'});
+S('hp_rec',{n:'HP Recovery',cls:'knight',kind:'passive',ic:'HR',max:5,pas:r=>({hpRegen:1.5*r}),d:'ฟื้น HP เองเร็วขึ้น'});
+S('holy_cross',{n:'Holy Cross',cls:'knight',tier:1,ic:'HC',el:'holy',sp:r=>12+r,cd:1400,range:52,hits:()=>2,mult:r=>.75+.1*r,pre:{bash:5},d:'ฟัน 2 ครั้ง ธาตุศักดิ์สิทธิ์'});
+S('grand_cross',{n:'Grand Cross',cls:'knight',tier:1,kind:'aoeSelf',ic:'GC',el:'holy',sp:r=>30+3*r,cd:4500,rad:125,mult:r=>1.1+.2*r,selfHp:.05,pre:{holy_cross:3},d:'กางเขนศักดิ์สิทธิ์ เสีย HP 5%'});
+S('shield_charge',{n:'Shield Charge',cls:'knight',tier:1,ic:'SC',max:5,sp:r=>14,cd:3000,range:70,mult:r=>.9+.1*r,fx:r=>({t:'stun',c:20+r*6,d:2200}),d:'พุ่งโล่ชน สตันสูง'});
+S('blade_storm',{n:'Blade Storm',cls:'knight',tier:1,kind:'aoeSelf',ic:'BS',sp:r=>20,cd:2800,rad:90,hits:()=>3,mult:r=>.5+.07*r,d:'หมุนดาบ 3 ฟัน รอบตัว'});
+/* Archer */
+S('bow_m',{n:'Bow Mastery',cls:'archer',kind:'passive',ic:'BM',pas:r=>({atk:3*r,hit:r}),d:'ATK +3, HIT +1 ต่อแรงค์'});
+S('double_arrow',{n:'Double Arrow',cls:'archer',kind:'ranged',ic:'DA',sp:r=>6+r,cd:800,range:230,hits:()=>2,mult:r=>.75+.1*r,d:'ยิง 2 ดอก'});
+S('arrow_shower',{n:'Arrow Shower',cls:'archer',kind:'aoeTarget',ic:'AS',sp:r=>15+r,cd:1800,range:240,rad:90,mult:r=>.8+.12*r,pre:{double_arrow:3},d:'ห่าธนูเป็นวง'});
+S('eagle_eye',{n:'Eagle Eye',cls:'archer',kind:'buff',ic:'EE',max:5,sp:r=>12,cd:5000,dur:r=>(40+10*r)*1000,buff:r=>({hit:6*r,range:16*r,dex:r}),d:'HIT/ระยะยิง/DEX เพิ่ม'});
+S('wind_step',{n:'Wind Step',cls:'archer',kind:'buff',ic:'WS',max:5,sp:r=>10,cd:5000,dur:r=>(30+10*r)*1000,buff:r=>({flee:5*r,spd:4*r}),d:'FLEE และความเร็วเดิน'});
+S('poison_arrow',{n:'Poison Arrow',cls:'archer',kind:'ranged',ic:'PA',max:5,el:'poison',sp:r=>10,cd:1200,range:230,mult:r=>.9+.1*r,fx:r=>({t:'poison',c:25+r*8,d:8000}),d:'ธนูพิษ'});
+S('falcon_strike',{n:'Falcon Strike',cls:'archer',tier:1,kind:'ranged',ic:'FS',max:5,el:'wind',sp:r=>20+2*r,cd:3000,range:270,mult:r=>2.2+.3*r,d:'เหยี่ยวโฉบพลังสูง'});
+S('explosive_trap',{n:'Explosive Trap',cls:'archer',tier:1,kind:'aoeTarget',ic:'ET',max:5,el:'fire',sp:r=>25,cd:4000,range:240,rad:105,mult:r=>1.8+.25*r,d:'กับดักระเบิดไฟ'});
+S('frost_trap',{n:'Frost Trap',cls:'archer',tier:1,kind:'aoeTarget',ic:'FT',max:5,el:'water',sp:r=>22,cd:5000,range:240,rad:105,mult:r=>1+.1*r,fx:r=>({t:'freeze',c:30+r*8,d:3000}),d:'กับดักน้ำแข็ง แช่แข็ง'});
+S('sniper_focus',{n:'Sniper Focus',cls:'archer',tier:1,kind:'buff',ic:'SF',max:5,sp:r=>25,cd:8000,dur:r=>(30+10*r)*1000,buff:r=>({crit:3*r,atkPct:2*r}),d:'CRIT และ ATK%'});
+/* Mage */
+const bolt=(id,n,el,ic,fx)=>S(id,{n,cls:'mage',kind:'magic',magic:1,ic,el,sp:r=>7+2*r,cast:450,cd:300,range:250,hits:r=>r,mult:()=>1,fx,d:`${ELN[el]}ยิงรัว ${'จำนวนครั้ง = แรงค์'}`});
+bolt('fire_bolt','Fire Bolt','fire','FB');
+bolt('ice_bolt','Ice Bolt','water','IB',r=>({t:'slow',c:30,d:3000}));
+bolt('lightning_bolt','Lightning Bolt','wind','LB');
+bolt('earth_spike','Earth Spike','earth','ES');
+S('mana_rec',{n:'Mana Recovery',cls:'mage',kind:'passive',ic:'MR',pas:r=>({spRegen:.3*r}),d:'ฟื้น SP เร็วขึ้น'});
+S('arcane_focus',{n:'Arcane Focus',cls:'mage',kind:'passive',ic:'AF',pas:r=>({matkPct:2*r}),d:'MATK +2%/แรงค์'});
+S('meteor_shower',{n:'Meteor Shower',cls:'mage',tier:1,kind:'aoeTarget',magic:1,ic:'MS',el:'fire',sp:r=>40+3*r,cast:1100,cd:4500,range:260,rad:120,hits:()=>3,mult:r=>.7+.1*r,pre:{fire_bolt:5},d:'อุกกาบาตตกเป็นวง 3 ลูก'});
+S('blizzard',{n:'Blizzard',cls:'mage',tier:1,kind:'aoeTarget',magic:1,ic:'BZ',el:'water',sp:r=>35+3*r,cast:1000,cd:4000,range:260,rad:125,hits:()=>2,mult:r=>.6+.09*r,fx:r=>({t:'slow',c:60,d:4000}),d:'พายุหิมะ ชะลอศัตรู'});
+S('thunder_storm',{n:'Thunder Storm',cls:'mage',tier:1,kind:'aoeTarget',magic:1,ic:'TS',el:'wind',sp:r=>30+3*r,cast:900,cd:3500,range:260,rad:115,hits:()=>2,mult:r=>.55+.1*r,d:'ฟ้าผ่าเป็นวง'});
+S('ice_prison',{n:'Ice Prison',cls:'mage',tier:1,kind:'magic',magic:1,ic:'IP',max:5,el:'water',sp:r=>22,cast:700,cd:5000,range:250,mult:r=>1+.1*r,fx:r=>({t:'freeze',c:40+r*10,d:3500}),d:'กักน้ำแข็ง'});
+/* Priest */
+S('heal',{n:'Heal',cls:'priest',kind:'heal',ic:'HL',sp:r=>12+3*r,cast:400,cd:700,d:'ฟื้น HP ตัวเอง ตามเลเวล/INT'});
+S('holy_light',{n:'Holy Light',cls:'priest',kind:'magic',magic:1,ic:'HLt',max:5,el:'holy',sp:r=>12,cast:600,cd:900,range:230,mult:r=>1.3+.2*r,d:'แสงศักดิ์สิทธิ์ ปราบอันเดด'});
+S('blessing',{n:'Blessing',cls:'priest',kind:'buff',ic:'BL',sp:r=>14+r,cd:5000,dur:()=>120000,buff:r=>({str:r+1,int:r+1,dex:r+1}),d:'STR/INT/DEX เพิ่ม'});
+S('inc_agi',{n:'Increase Agility',cls:'priest',kind:'buff',ic:'IA',sp:r=>18,cd:5000,dur:()=>90000,buff:r=>({agi:2+r,spd:3*r}),d:'AGI และความเร็วเดิน'});
+S('divine_prot',{n:'Divine Protection',cls:'priest',kind:'passive',ic:'DP',pas:r=>({undeadRed:3*r}),d:'ลดดาเมจจากอันเดด/ปีศาจ 3%/แรงค์'});
+S('cure',{n:'Cure',cls:'priest',kind:'cure',ic:'CU',max:1,sp:r=>10,cd:3000,d:'ล้างสถานะผิดปกติ'});
+S('exorcism',{n:'Exorcism',cls:'priest',tier:1,kind:'aoeTarget',magic:1,ic:'EX',el:'holy',sp:r=>28+2*r,cast:900,cd:3500,range:240,rad:110,mult:r=>1+.15*r,pre:{holy_light:3},d:'เสียงสวดชำระ แรงขึ้น ×1.5 ใส่อันเดด/ปีศาจ'});
+S('sanctuary',{n:'Sanctuary',cls:'priest',tier:1,kind:'buff',ic:'SA',max:5,sp:r=>30,cd:12000,dur:()=>10000,buff:r=>({hot:r}),d:'ฟื้น HP ต่อเนื่อง 10 วินาที'});
+S('holy_chains',{n:'Holy Chains',cls:'priest',tier:1,kind:'magic',magic:1,ic:'HC',max:5,el:'holy',sp:r=>20,cast:600,cd:4000,range:230,mult:r=>.8+.1*r,fx:r=>({t:'stun',c:50+10*r,d:3000}),d:'โซ่ศักดิ์สิทธิ์ ตรึงศัตรู'});
+S('mass_bless',{n:'Mass Blessing',cls:'priest',tier:1,kind:'buff',ic:'MBl',max:5,sp:r=>40,cd:8000,dur:()=>120000,buff:r=>({str:2*r,int:2*r,dex:2*r,vit:2*r}),d:'บัฟสเตตัสทุกตัวแรง'});
+const SKCOL={neutral:'#6a7090',fire:'#b8452a',water:'#3b6fb8',wind:'#3f9a5e',earth:'#8a6038',holy:'#b8902a',dark:'#6a3a90',poison:'#7aa02a'};
+const skCol=s=>s.kind==='buff'||s.kind==='heal'||s.kind==='cure'?'#4a8a7a':s.kind==='passive'?'#7a5a9a':SKCOL[s.el]||'#6a7090';
+
+/* ============ data: monsters ============ */
+const MON={
+ pink_slime:{n:'Pink Slime',lv:1,el:'water',race:'formless',size:'M',ai:'passive',spr:'slime',pal:{a:'#f08fb0',b:'#ffd0e0',e:'#2a1830',k:'#8a3a5a'},spd:34,rng:26,rsp:6,
+   drops:[['jellopy',70],['slime_gel',25],['red_pot',3],['slime_card',.05]],gold:[2,6]},
+ fluffy:{n:'Fluffy Rabbit',lv:3,el:'neutral',race:'beast',size:'S',ai:'passive',spr:'rabbit',pal:{w:'#f4eee0',p:'#e58fa0',e:'#222',k:'#8a7f70'},spd:48,rng:26,rsp:6,
+   drops:[['rabbit_fur',45],['jellopy',30],['red_pot',3]],gold:[4,10]},
+ wild_boar:{n:'Wild Boar',lv:6,el:'earth',race:'beast',size:'M',ai:'aggro',spr:'quad',pal:{a:'#8a5a3a',w:'#f4f0d8',e:'#111',k:'#3a2418'},spd:52,rng:28,rsp:7,
+   drops:[['boar_tusk',35],['jellopy',30],['red_pot',4],['ring_0',.08]],gold:[8,18]},
+ slime_king:{n:'Slime King',lv:12,el:'water',race:'formless',size:'L',ai:'aggro',spr:'slime',pal:{a:'#5ab0e8',b:'#b0e4ff',e:'#10203a',k:'#1f5a8a'},spd:36,rng:44,rsp:10,boss:1,sc:2.2,hpM:9,atkM:1.5,expM:12,rs:150000,
+   drops:[['king_crown',100],['orange_pot',50],['slime_card',4],['crystal',40],['w_knight_1',3],['w_archer_1',3],['w_mage_1',3],['w_priest_1',3],['ring_2',6]],gold:[400,900]},
+ forest_mushroom:{n:'Forest Mushroom',lv:8,el:'earth',race:'plant',size:'M',ai:'passive',spr:'mush',pal:{r:'#c04a4a',w:'#f0e8d0',e:'#222',k:'#4a2020'},spd:30,rng:26,rsp:6,
+   drops:[['spore',45],['jellopy',20],['red_pot',4],['mush_card',.08]],gold:[8,20]},
+ toxic_spore:{n:'Toxic Spore',lv:10,el:'poison',race:'plant',size:'S',ai:'aggro',spr:'mush',pal:{r:'#8a4ac0',w:'#d8e8b0',e:'#222',k:'#2a1840'},spd:34,rng:26,rsp:6,fx:{t:'poison',c:25,d:6000},
+   drops:[['poison_spore',40],['spore',20],['orange_pot',2],['ring_1',.08]],gold:[10,24]},
+ giant_bee:{n:'Giant Bee',lv:11,el:'wind',race:'insect',size:'S',ai:'aggro',spr:'bee',pal:{y:'#e8c030',k:'#2a2010',w:'#d8f0ff',e:'#c02020'},spd:62,rng:26,rsp:6,
+   drops:[['bee_sting',35],['jellopy',20],['red_pot',3],['fly_wing',3]],gold:[10,26]},
+ mushroom_lord:{n:'Mushroom Lord',lv:17,el:'earth',race:'plant',size:'L',ai:'aggro',spr:'mush',pal:{r:'#7a2a8a',w:'#e8dcc0',e:'#ff4040',k:'#220a30'},spd:38,rng:46,rsp:10,boss:1,sc:2.1,hpM:9,atkM:1.5,expM:12,rs:150000,fx:{t:'poison',c:35,d:8000},
+   drops:[['mush_heart',100],['orange_pot',60],['mush_card',5],['crystal',50],['a_2',2],['amulet_wolf',1.5]],gold:[900,1800]},
+ cave_bat:{n:'Cave Bat',lv:12,el:'wind',race:'beast',size:'S',ai:'aggro',spr:'bat',pal:{a:'#6a4a8a',p:'#c04a6a',e:'#ffdd55',k:'#1a1028'},spd:68,rng:26,rsp:6,
+   drops:[['bat_wing',35],['jellopy',20],['orange_pot',3],['trial_seal',5]],gold:[14,32]},
+ wild_wolf:{n:'Wild Wolf',lv:15,el:'neutral',race:'beast',size:'M',ai:'assist',spr:'quad',pal:{a:'#8a8e9a',w:'#e8e8f0',e:'#ffcc33',k:'#2a2c34'},spd:58,rng:28,rsp:7,
+   drops:[['wolf_fang',35],['orange_pot',4],['trial_seal',6],['wolf_card',.08],['w_wolf_sword',.1],['amulet_wolf',.05]],gold:[20,44]},
+ werewolf:{n:'Werewolf',lv:17,el:'dark',race:'demon',size:'L',ai:'assist',spr:'quad',pal:{a:'#5a3a6a',w:'#f0d8d8',e:'#ff3030',k:'#1a1020'},spd:56,rng:30,rsp:8,
+   drops:[['claw',30],['orange_pot',5],['trial_seal',7],['crystal',3],['wolf_card',.1]],gold:[26,56]},
+ alpha_wolf:{n:'Alpha Wolf (MVP)',lv:24,el:'neutral',race:'beast',size:'L',ai:'aggro',spr:'quad',pal:{a:'#e8eaf0',w:'#ffffff',e:'#ff6030',k:'#40445a'},spd:64,rng:50,rsp:12,boss:1,sc:2,hpM:9,atkM:1.5,expM:12,rs:180000,
+   drops:[['alpha_fur',100],['white_pot',60],['wolf_card',6],['crystal',60],['w_knight_2',1.5],['w_archer_2',1.5],['w_mage_2',1.5],['w_priest_2',1.5],['a_2',3],['amulet_wolf',3],['trial_seal',60]],gold:[2000,4000]},
+ zombie:{n:'Zombie',lv:26,el:'undead',race:'undead',size:'M',ai:'aggro',spr:'skel',pal:{w:'#7aa070',k:'#1a2a18'},spd:30,rng:28,rsp:9,fx:{t:'poison',c:15,d:5000},
+   drops:[['bandage',40],['orange_pot',6],['trial_seal',6],['skel_card',.03]],gold:[40,80]},
+ skeleton_knight:{n:'Skeleton Knight',lv:30,el:'undead',race:'undead',size:'M',ai:'aggro',spr:'skel',pal:{w:'#e8e8d8',k:'#1a1a22'},spd:46,rng:30,rsp:8,
+   drops:[['bone',40],['white_pot',4],['trial_seal',7],['skel_card',.05],['crystal',3],['w_knight_2',.15],['w_archer_2',.15],['w_mage_2',.15],['w_priest_2',.15],['a_2',.2],['amulet_bone',.1]],gold:[60,120]},
+ wraith:{n:'Wraith',lv:33,el:'ghost',race:'undead',size:'M',ai:'aggro',spr:'ghost',pal:{a:'#a89ee0',e:'#ff4060',k:'#2a2050'},spd:50,rng:30,rsp:9,fx:{t:'slow',c:20,d:3000},
+   drops:[['ecto',40],['white_pot',5],['trial_seal',8],['skel_card',.05],['crystal',4],['amulet_bone',.15]],gold:[70,140]},
+ lich_knight:{n:'Lich Knight (MVP)',lv:42,el:'dark',race:'undead',size:'L',ai:'aggro',spr:'skel',pal:{w:'#b89adf',k:'#180a28'},spd:50,rng:52,rsp:12,boss:1,sc:2,hpM:9,atkM:1.5,expM:12,rs:240000,fx:{t:'stun',c:12,d:1500},
+   drops:[['lich_dust',100],['white_pot',80],['lich_card',3],['crystal',80],['w_knight_3',1.2],['w_archer_3',1.2],['w_mage_3',1.2],['w_priest_3',1.2],['a_3',1.5],['trial_seal',100]],gold:[6000,12000]},
+};
+/* ============ data: maps ============ */
+const ORDER=[1,2,3,4,7];
+const MAPS={
+ 1:{n:'นครหลวง ROKA',real:'ROKA',lv:'Safe',safe:1,w:48,h:48,deco:'tree',g:['#8aa860','#7f9f58'],pl:['#b9ac8c','#aea080'],dark:0,spawns:[]},
+ 2:{n:'ทุ่งหญ้าเขียว',real:'ROKA',lv:'1–8',w:72,h:72,deco:'tree',g:['#62a04a','#6aa852'],dark:0,spawns:[['pink_slime',16],['fluffy',10],['wild_boar',7],['slime_king',1]]},
+ 3:{n:'ป่าเห็ด',real:'ROKA',lv:'5–12',w:72,h:72,deco:'mush',g:['#4a7a48','#427044'],dark:.12,rain:1,spawns:[['forest_mushroom',14],['toxic_spore',10],['giant_bee',9],['mushroom_lord',1]]},
+ 4:{n:'ถ้ำหมาป่า',real:'ROKA',lv:'10–18',w:72,h:72,deco:'rock',g:['#6e6862','#625c56'],dark:.3,spawns:[['cave_bat',11],['wild_wolf',12],['werewolf',6],['alpha_wolf',1]]},
+ 7:{n:'สุสานอัศวิน',real:'ROKA',lv:'25–35',w:72,h:72,deco:'grave',g:['#4c485c','#444058'],dark:.4,spawns:[['zombie',12],['skeleton_knight',13],['wraith',8],['lich_knight',1]]},
+};
+const NPCS=[
+ {id:'shop',n:'พ่อค้า Mira',t:20,y:21,kind:'shop',col:'#d8a040',tag:'ร้านค้า'},
+ {id:'smith',n:'ช่างตีเหล็ก Gorn',t:28,y:21,kind:'refine',col:'#c85a3a',tag:'ตีบวก'},
+ {id:'warp',n:'นักวาร์ป Elio',t:24,y:17,kind:'warp',col:'#5a8ae8',tag:'วาร์ป'},
+ {id:'heal',n:'นักบวช Lyra',t:19,y:28,kind:'heal',col:'#f0e8d0',tag:'ฟื้นฟู/จุดเซฟ'},
+ {id:'board',n:'เสมียนล่า Brin',t:29,y:28,kind:'hunt',col:'#6aa860',tag:'Hunt Board'},
+ {id:'awake',n:'Awakening Master',t:24,y:31,kind:'awake',col:'#b070e8',tag:'Awakening'},
+];
+
+/* ============ state ============ */
+let P=null, M=null, mons=[], drops=[], fxs=[], bots=[], now=0, D={}, cam={x:0,y:0}, ZS=2, VW=0, VH=0;
+const DEV={expMul:3,dropMul:1,god:false,fps:false};
+const SET={q:'high',autoLoot:true,hotbarFollow:true};
+let cd={}, potCd=0, lastSave=0, locked=false, W={open:false,tab:'status',npc:null,sub:''}, bindSk=null, dmgLog=[], keys={}, cast=null, pathQ=null, paused=false;
+const cv=$('#cv'), ctx=cv.getContext('2d');
+const CHK=[['move','เดินไปมา'],['kill','ฆ่ามอนสเตอร์ครั้งแรก'],['drop','เก็บไอเทมที่ตก'],['lvup','Base Level อัพ'],['skill','ใช้สกิล'],['learn','เรียนสกิล'],['shop','ซื้อ/ขายกับ NPC'],['equip','สวมอุปกรณ์'],['warp','วาร์ปข้ามแมพ'],['refine','ตีบวก'],['auto','เปิด Auto Hunt'],['die','ตายและเกิดใหม่'],['boss','ฆ่าบอส/MVP'],['awake','Awakening I']];
+const chk=k=>{if(P&&!P.chk[k]){P.chk[k]=1;log(`✔ Playtest: ${CHK.find(c=>c[0]===k)[1]}`,'sys')}};
+
+function log(t,c='sys'){const d=document.createElement('div');d.className='c-'+c;d.textContent=t;const ch=$('#chat');ch.appendChild(d);while(ch.children.length>8)ch.firstChild.remove();setTimeout(()=>{d.style.opacity=.0;setTimeout(()=>d.remove(),600)},c==='rare'?16000:9000);d.style.transition='opacity .5s'}
+
+/* ============ monster stat derivation ============ */
+function monBase(d){const l=d.lv;
+  return {maxHp:Math.round((35+18*Math.pow(l,1.4))*(d.hpM||1)),atk:Math.round((6+l*3.2)*(d.atkM||1)),def:Math.round(l*1.1),mdef:Math.round(l*.7),hit:l*2+45,flee:l*1.2+8,
+    exp:Math.round(5*Math.pow(l,1.2)*(d.expM||1)),aspd:d.boss?1300:1700}}
+
+/* ============ player ============ */
+const needExp=l=>Math.round(20*Math.pow(l,1.9)), needJob=j=>Math.round(15*Math.pow(j,1.7));
+const JCAP=[50,70,70,80], BCAP=100, AWK=[[30,40],[60,50],[90,60]];
+function newPlayer(cls,name,hair,skin){
+  const c=CLS[cls];
+  const p={v:1,cls,name,hair,skin,lv:1,jlv:1,awake:0,exp:0,jexp:0,stats:Object.assign({},c.st),stPts:3,pool:[0,0,0,0],spent:[0,0,0,0],skills:{},
+    hp:1,sp:1,x:0,y:0,dir:2,gold:500,inv:[],eq:{},hot:Array(10).fill(null),map:1,kills:{},dropsSeen:{},hunt:{act:[],pts:0},chk:{},deaths:0,savePt:1,
+    auto:{on:false,rad:9,hpP:55,spP:25,loot:true,ret:true,minPot:5,buy:30,skills:{},buff:true,avoidBoss:true,ox:0,oy:0,om:1},buffs:{},st:{},uid:1,total:{kills:0,gold:0,exp:0},play:0};
+  p.hot[8]={t:'i',id:'red_pot'};p.hot[9]={t:'i',id:'blue_pot'};
+  p.inv=[{id:'red_pot',q:20},{id:'blue_pot',q:5},{id:'butterfly',q:2},{id:`w_${cls}_0`,q:1,ref:0,uid:p.uid++},{id:'a_0',q:1,ref:0,uid:p.uid++}];
+  return p}
+function bonus(){
+  const b={};const add=o=>{if(o)for(const k in o)b[k]=(b[k]||0)+o[k]};
+  for(const s of ['weapon','armor','acc']){const it=P.eq[s];if(it){const d=IT[it.id];add(d.b);if(d.def){b.def=(b.def||0)+d.def+(it.ref||0)*(1+d.tier*.8);b.mdef=(b.mdef||0)+d.mdef+(it.ref||0)*.5}}}
+  if(P.eq.card)add(IT[P.eq.card.id].b);
+  for(const id in P.skills){const s=SK[id];if(s&&s.kind==='passive')add(s.pas(P.skills[id]))}
+  for(const id in P.buffs){const bf=P.buffs[id];if(bf.until>now){const s=SK[id];if(s&&s.buff)add(s.buff(bf.r))}}
+  if(P.st.curse>now){b.atkPct=(b.atkPct||0)-20}
+  return b}
+function derive(){
+  const c=CLS[P.cls],b=bonus(),s={};
+  for(const k of ['str','agi','vit','int','dex','luk'])s[k]=P.stats[k]+(b[k]||0);
+  const w=P.eq.weapon,wd=w&&IT[w.id];
+  const wa=wd?(wd.atk||0)+(w.ref||0)*(3+wd.tier*2.2):0, wm=wd?(wd.matk||0)+(w.ref||0)*(3+wd.tier*2.2):0;
+  let atk=c.w==='bow'?s.dex*1.6+s.str*.4+s.luk*.3:s.str*1.6+s.dex*.3+s.luk*.3;
+  atk=(atk+P.lv*.5+wa+(b.atk||0))*(1+(b.atkPct||0)/100);
+  const matk=(s.int*1.8+P.lv*.4+wm+(b.matk||0))*(1+(b.matkPct||0)/100);
+  const maxHp=Math.round((70+P.lv*c.hp)*(1+s.vit*.012)*(1+(b.hpPct||0)/100));
+  const maxSp=Math.round((18+P.lv*c.spl)*(1+s.int*.01)*(1+(b.spPct||0)/100));
+  const wdelay=Math.max(300,Math.round(1150*(1-Math.min(.7,(s.agi*.55+s.dex*.2)/210))));
+  D={s,atk,matk,maxHp,maxSp,def:s.vit*.55+(b.def||0),mdef:s.int*.3+s.vit*.1+(b.mdef||0),hit:P.lv+s.dex+50+(b.hit||0),flee:P.lv+s.agi+30+(b.flee||0),
+    crit:1+s.luk*.3+(b.crit||0),delay:wdelay,rng:c.range+(b.range||0),spd:105*(1+(b.spd||0)/100),hpRegen:.5+s.vit*.06+(b.hpRegen||0)+maxHp*.002,spRegen:.4+s.int*.04+P.lv*.02+(b.spRegen||0),
+    undeadRed:b.undeadRed||0,hot:b.hot||0,maxW:2000+s.str*30,b};
+  return D}
+function weight(){return P.inv.reduce((a,i)=>a+IT[i.id].w*i.q,0)}
+function addItem(id,q=1,quiet){
+  const d=IT[id];if(!d)return false;
+  if(d.t==='eq'){for(let i=0;i<q;i++)P.inv.push({id,q:1,ref:0,uid:P.uid++})}
+  else{const e=P.inv.find(i=>i.id===id);if(e)e.q+=q;else P.inv.push({id,q})}
+  return true}
+function cntItem(id){return P.inv.filter(i=>i.id===id).reduce((a,i)=>a+i.q,0)}
+function delItem(id,q=1){for(let i=0;i<P.inv.length&&q>0;i++){const e=P.inv[i];if(e.id!==id)continue;const t=Math.min(q,e.q);e.q-=t;q-=t;if(e.q<=0){P.inv.splice(i,1);i--}}return q<=0}
+function gainExp(b,j){
+  const bx=Math.round(b*DEV.expMul),jx=Math.round(j*DEV.expMul);
+  P.total.exp+=bx;
+  if(P.lv<BCAP){P.exp+=bx;let up=0;while(P.lv<BCAP&&P.exp>=needExp(P.lv)){P.exp-=needExp(P.lv);P.lv++;P.stPts+=Math.floor(P.lv/5)+3;up=1}
+    if(up){lvFx('LEVEL UP!');log(`Base Level ${P.lv}! ได้ Status Point (คงเหลือ ${P.stPts})`,'gain');chk('lvup');derive();P.hp=D.maxHp;P.sp=D.maxSp}
+    if(P.lv>=BCAP)P.exp=0}
+  const cap=JCAP[P.awake];
+  if(P.jlv<cap){P.jexp+=jx;let up=0;while(P.jlv<cap&&P.jexp>=needJob(P.jlv)){P.jexp-=needJob(P.jlv);P.jlv++;P.pool[P.awake]++;up=1}
+    if(up){lvFx('JOB UP!','#c58bf0');log(`Job Level ${P.jlv}! ได้ Skill Point 1`,'skill')}
+    if(P.jlv>=cap)P.jexp=0}
+  refreshWin()}
+function lvFx(t,c='#f2c14e'){fxs.push({k:'txt',x:P.x,y:P.y-50,t:now,life:1800,text:t,col:c,big:1,vy:-18});fxs.push({k:'ring',x:P.x,y:P.y,t:now,life:900,r:50,col:c})}
+
+/* ============ map generation ============ */
+const MC={};
+function mapTile(x,y){return (x<0||y<0||x>=M.w||y>=M.h)?1:M.t[y*M.w+x]}
+function blk(x,y){const r=7;return mapTile((x-r)/TS|0,(y-4)/TS|0)||mapTile((x+r)/TS|0,(y-4)/TS|0)||mapTile((x-r)/TS|0,(y+5)/TS|0)||mapTile((x+r)/TS|0,(y+5)/TS|0)}
+function genMap(id){
+  if(MC[id])return MC[id];
+  const def=MAPS[id],w=def.w,h=def.h,t=new Uint8Array(w*h),rng=srng(id*7919+13),m={id,def,w,h,t,portals:[],npcs:[],spawn:{x:0,y:0}};
+  const set=(x,y,v)=>{if(x>=0&&y>=0&&x<w&&y<h)t[y*w+x]=v};
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(i<2||j<2||i>=w-2||j>=h-2)t[j*w+i]=1;
+  const idx=ORDER.indexOf(id);
+  if(id===1){
+    m.portals.push({tx:44,ty:24,to:2,label:'ทุ่งหญ้าเขียว',from:'west'});
+    m.spawn={x:24*TS,y:25*TS};
+    const rects=[[18,16,5,3],[26,16,5,3],[22,12,5,3],[17,31,5,3],[27,31,5,3],[22,34,5,3],[6,6,6,4],[36,6,6,4],[6,36,6,4],[36,36,6,4]];
+    rects.forEach(([x,y,rw,rh])=>{for(let i=0;i<rw;i++)for(let j=0;j<rh;j++)set(x+i,y+j,3)});
+    for(let k=0;k<40;k++){const x=ri(3,w-4),y=ri(3,h-4);if(Math.hypot(x-24,y-24)>13&&Math.hypot(x-44,y-24)>5)set(x,y,1)}
+    NPCS.forEach(n=>m.npcs.push({...n,x:n.t*TS+16,y:n.y*TS+16}));
+    // fountain
+    for(let i=0;i<2;i++)for(let j=0;j<2;j++)set(23+i,23+j,2);
+  }else{
+    const pw={tx:5,ty:36,to:ORDER[idx-1],label:MAPS[ORDER[idx-1]].n,from:'east'};
+    m.portals.push(pw);
+    if(idx<ORDER.length-1)m.portals.push({tx:66,ty:36,to:ORDER[idx+1],label:MAPS[ORDER[idx+1]].n,from:'west'});
+    m.spawn={x:9*TS,y:36*TS};
+    const near=(x,y)=>m.portals.some(p=>Math.hypot(x-p.tx,y-p.ty)<7);
+    const clusters=id===3?70:id===4?80:id===7?55:60;
+    for(let k=0;k<clusters;k++){const cx=ri(4,w-5),cy=ri(4,h-5),r=rng()*2.6+.8;
+      if(near(cx,cy))continue;
+      for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)if(Math.hypot(i,j)<r&&rng()<.72&&!near(cx+i,cy+j))set(cx+i,cy+j,1)}
+    if(id===3||id===7){for(let k=0;k<(id===3?5:3);k++){const cx=ri(10,w-11),cy=ri(10,h-11),r=rng()*3+2.5;if(near(cx,cy))continue;
+      for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++)if(Math.hypot(i,j)<r&&!near(cx+i,cy+j))set(cx+i,cy+j,2)}}
+    // clear a lane so every portal is reachable
+    for(let x=5;x<=66;x++){if(t[36*w+x]===1||t[36*w+x]===2)t[36*w+x]=0;if(t[37*w+x]===1||t[37*w+x]===2)t[37*w+x]=0}
+  }
+  for(const p of m.portals){for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if(t[(p.ty+j)*w+p.tx+i]!==undefined&&p.tx+i>=2&&p.tx+i<w-2)t[(p.ty+j)*w+p.tx+i]=0;p.x=p.tx*TS+16;p.y=p.ty*TS+16}
+  // ground canvas
+  const g=document.createElement('canvas');g.width=w*TS;g.height=h*TS;const gx=g.getContext('2d');
+  const cx=Math.floor(w/2);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    let col=def.g[(x+y)&1];
+    if(id===1&&Math.abs(x-24)<=14&&Math.abs(y-24)<=14)col=def.pl[(x+y)&1];
+    if(id===1&&(Math.abs(x-24)<=1&&(y>=14||true)&&Math.abs(y-24)<=24||Math.abs(y-24)<=1&&x>=22))col=def.pl[(x+y)&1];
+    if(id!==1&&(y===36||y===37)&&x>=4&&x<=67)col=id===4?'#7a746c':id===7?'#5a566a':'#9a8a62';
+    if(t[y*w+x]===2)col=(x+y)&1?'#2f5f9e':'#34679f';
+    gx.fillStyle=col;gx.fillRect(x*TS,y*TS,TS,TS);
+    for(let k=0;k<5;k++){const r=hash(x*7+k,y*13+k*3);gx.fillStyle=`rgba(${r<.5?'0,0,0':'255,255,255'},.07)`;gx.fillRect(x*TS+(hash(x+k,y)*30|0),y*TS+(hash(x,y+k)*30|0),2+(r*3|0),2)}
+    if(t[y*w+x]===0&&id!==1&&hash(x,y)<.1){gx.fillStyle=id===7?'#6a6a82':id===4?'#58524c':'#3d7a38';gx.fillRect(x*TS+8+(hash(y,x)*14|0),y*TS+8,2,6);gx.fillRect(x*TS+11+(hash(y,x)*14|0),y*TS+10,2,5)}
+  }
+  m.ground=g;
+  // minimap
+  const mm=document.createElement('canvas');mm.width=w;mm.height=h;const mx=mm.getContext('2d');
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=t[y*w+x];mx.fillStyle=v===0?def.g[0]:v===2?'#2f5f9e':v===3?'#5a4a40':'#1d3a22';mx.fillRect(x,y,1,1)}
+  m.mini=mm;
+  return MC[id]=m}
+function freeNear(tx,ty,r){for(let k=0;k<30;k++){const x=clamp(tx+ri(-r,r),3,M.w-4),y=clamp(ty+ri(-r,r),3,M.h-4);if(!mapTile(x,y))return{x:x*TS+16,y:y*TS+16}}return null}
+function populate(){
+  mons=[];drops=[];fxs=[];
+  const def=M.def;
+  for(const [mid,n] of def.spawns){
+    const d=MON[mid];
+    let cx,cy,tries=0;
+    do{cx=ri(10,M.w-11);cy=ri(8,M.h-9);tries++}while((M.portals.some(p=>Math.hypot(cx-p.tx,cy-p.ty)<12)||mapTile(cx,cy))&&tries<60);
+    if(d.boss){cx=ri(30,M.w-14);}
+    for(let i=0;i<n;i++){const pos=freeNear(cx,cy,d.boss?2:7);if(pos)mons.push(mkMon(mid,pos.x,pos.y))}
+  }
+  // simulated other players
+  bots=[];
+  if(M.id===1||M.id===2||M.id===3){
+    const nm=['Kanokwan','NongMay','Zephyr','Taro','Pimchanok','Ghost_Rider'],cls=Object.keys(CLS);
+    const nb=M.id===1?6:3;
+    for(let i=0;i<nb;i++){const sp=M.id===1?freeNear(24,26,8):freeNear(12,36,5);if(!sp)continue;
+      bots.push({x:sp.x,y:sp.y,tx:sp.x,ty:sp.y,name:nm[i%nm.length],cls:cls[i%4],hair:HAIRS[i%6],skin:SKINS[i%4],dir:2,w:0,lv:ri(8,60),wait:rnd(0,3),guild:['ROKA','Silver','Noxar'][i%3]})}
+  }}
+function mkMon(id,x,y){
+  const d=MON[id],b=monBase(d);
+  return {id,d,x,y,hx:x,hy:y,hp:b.maxHp,...b,st:{},state:'idle',wt:rnd(0,3),tx:x,ty:y,nextAtk:0,dir:2,seen:0,dead:0,rsAt:0,hitAt:-9999,atkAt:-9999,target:0,asd:0,wob:rnd(0,6)}}
+function spawnBoss(){
+  const d=ORDER.map(i=>MAPS[i].spawns.find(s=>MON[s[0]].boss)).filter(Boolean);
+  const e=MAPS[M.id].spawns.find(s=>MON[s[0]].boss);if(!e){log('แมพนี้ไม่มีบอส','bad');return}
+  const pos=freeNear(P.x/TS|0,P.y/TS|0,5);mons.push(mkMon(e[0],pos.x,pos.y));log(`เรียก ${MON[e[0]].n} มาที่ตำแหน่งคุณ`,'sys')}
+
+/* ============ pathfinding (A*, 8-dir) ============ */
+function findPath(sx,sy,tx,ty){
+  const W_=M.w,N=W_*M.h;
+  if(mapTile(tx,ty)){let best=null,bd=99;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)if(!mapTile(tx+i,ty+j)&&Math.hypot(i,j)<bd){bd=Math.hypot(i,j);best=[tx+i,ty+j]}if(!best)return null;tx=best[0];ty=best[1]}
+  const g=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),cl=new Uint8Array(N),heap=[];
+  const push=(i,f)=>{heap.push([f,i]);let c=heap.length-1;while(c>0){const p=(c-1)>>1;if(heap[p][0]<=heap[c][0])break;[heap[p],heap[c]]=[heap[c],heap[p]];c=p}};
+  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let c=0;for(;;){let l=c*2+1,r=l+1,m=c;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===c)break;[heap[m],heap[c]]=[heap[c],heap[m]];c=m}}return top};
+  const s=sy*W_+sx,e=ty*W_+tx;g[s]=0;push(s,0);let it=0;
+  while(heap.length&&it++<6000){const [,c]=pop();if(cl[c])continue;cl[c]=1;if(c===e)break;
+    const cx=c%W_,cy=c/W_|0;
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){if(!dx&&!dy)continue;const nx=cx+dx,ny=cy+dy;if(mapTile(nx,ny))continue;
+      if(dx&&dy&&(mapTile(cx+dx,cy)||mapTile(cx,cy+dy)))continue;
+      const n=ny*W_+nx,ng=g[c]+(dx&&dy?1.41:1);if(ng<g[n]){g[n]=ng;from[n]=c;push(n,ng+Math.hypot(tx-nx,ty-ny))}}}
+  if(from[e]<0&&e!==s)return null;
+  const path=[];let c=e;while(c!==s&&c>=0){path.push({x:(c%W_)*TS+16,y:(c/W_|0)*TS+16});c=from[c]}
+  return path.reverse()}
+
+/* ============ sprites ============ */
+const BM={
+ slime:['....kkkk....','..kkaaaakk..','.kaabaaaaak.','.kabaaaaaaak','kaaaaaaaaaak','kaaeaaaaeaak','kaaaaaaaaaak','.kaaaaaaaak.','..kkkkkkkk..'],
+ rabbit:['.k........k.','kwk......kwk','kwk......kwk','.kwkkkkkkwk.','.kwwwwwwwwk.','kwwewwwwewwk','kwwwwppwwwwk','.kwwwwwwwwk.','..kkkkkkkk..'],
+ quad:['.........kk.','..kkkkk.kaak','.kaaaaakkaek','kaaaaaaaakkw','kaaaaaaaaak.','.kakkkkkkak.','.kk......kk.'],
+ mush:['...kkkkkk...','.kkrrrrrrkk.','kkrrwrrrwrrk','krrrrrrrwrrk','kkrrrrrrrrkk','.kkkkkkkkkk.','...kwwwwk...','...kwewek...','...kwwwwk...','...kk..kk...'],
+ bee:['..ww....ww..','.wwww..wwww.','..kkkkkkkk..','.kyyykyyyyk.','kyeykyyykyyk','.kyykyyykyk.','..kkkkkkkk..','.....kk.....'],
+ bat:['k..........k','kk..k..k..kk','kak.kkkk.kak','kaakaeeakaak','kaaakaakaaak','.kaaakkaaak.','..kk....kk..'],
+ skel:['...kkkkkk...','..kwwwwwwk..','..kwkwwkwk..','..kwwwwwwk..','...kwkkwk...','..kkwwwwkk..','.kwkwwwwkwk.','.k.kwwwwk.k.','...kwkkwk...','..kwk..kwk..','..kk....kk..'],
+ ghost:['...kkkkkk...','..kaaaaaak..','.kaaeaaeaak.','.kaaaaaaaak.','.kaaakkaaak.','.kaaaaaaaak.','kaaaaaaaaaak','kaakaaaakaak','kk..kaak..kk'],
+};
+const SC={};
+function sprite(name,pal){const key=name+JSON.stringify(pal);if(SC[key])return SC[key];
+  const rows=BM[name],pw=Math.max(...rows.map(r=>r.length)),c=document.createElement('canvas');c.width=pw*3;c.height=rows.length*3;const x=c.getContext('2d');
+  rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch==='.')continue;x.fillStyle=pal[ch]||(ch==='k'?'#111':ch==='w'?'#fff':'#f0f');x.fillRect(i*3,j*3,3,3)}});
+  return SC[key]=c}
+function px(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
+function drawHuman(c,x,y,o){
+  const cl=CLS[o.cls],t=o.t||0,wk=o.walk?Math.sin(t/90)*2.2:0,bob=o.walk?Math.abs(Math.sin(t/90))*1.5:0;
+  const sc=o.sc||1;c.save();c.translate(Math.round(x),Math.round(y));c.scale(sc,sc);
+  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(0,5,10,4,0,0,7);c.fill();
+  const d=o.dir,fl=d===1?-1:1;c.scale(fl,1);
+  const back=d===3;
+  px(c,-6,-4+wk*.5,5,9,'#3a3040');px(c,1,-4-wk*.5,5,9,'#3a3040');
+  px(c,-8,-18-bob,16,16,cl.col);px(c,-8,-6-bob,16,3,cl.acc);
+  if(o.cls==='priest'||o.cls==='mage'){px(c,-9,-6-bob,18,4,cl.col)}
+  if(o.cls==='knight'){px(c,-9,-18-bob,4,4,'#8a93a8');px(c,5,-18-bob,4,4,'#8a93a8')}
+  if(o.cls==='archer'){px(c,-8,-18-bob,16,3,'#2f6a3a')}
+  px(c,-6,-30-bob,12,12,o.skin);
+  if(!back){px(c,-4,-26-bob,2,3,'#111');px(c,2,-26-bob,2,3,'#111')}
+  px(c,-7,-33-bob,14,6,o.hair);px(c,-7,-30-bob,3,6,o.hair);px(c,4,-30-bob,3,back?10:5,o.hair);if(back)px(c,-7,-30-bob,14,8,o.hair);
+  if(o.cls==='mage'){px(c,-9,-37-bob,18,3,'#3a3d90');px(c,-5,-45-bob,10,9,'#3a3d90');px(c,-1,-48-bob,2,3,'#9ad0ff')}
+  if(o.cls==='priest'){px(c,-4,-37-bob,8,2,'#f2c14e')}
+  if(o.cls==='knight'){px(c,-7,-35-bob,14,3,'#aab2c4')}
+  const sw=o.atk?Math.sin(o.atk*Math.PI)*8:0;
+  if(o.cls==='knight'){px(c,8+sw,-26-bob,2,20,'#d0d8e8');px(c,6+sw,-8-bob,6,2,'#e0b84a');px(c,-13,-18-bob,5,10,'#6a7a9a')}
+  else if(o.cls==='archer'){c.strokeStyle='#8a5a30';c.lineWidth=2;c.beginPath();c.arc(10+sw*.3,-14-bob,11,-1.2,1.2);c.stroke();px(c,10,-26-bob,1,24,'#ddd')}
+  else if(o.cls==='mage'){px(c,9+sw,-30-bob,2,28,'#7a5a30');px(c,7+sw,-34-bob,6,6,'#e8663a')}
+  else{px(c,9+sw,-24-bob,2,20,'#c8b890');px(c,6+sw,-28-bob,8,5,'#f2c14e')}
+  c.restore()}
+function drawMon(c,m,t){
+  const d=m.d,sp=sprite(d.spr,d.pal),sc=(d.sc||1),bob=Math.sin(t/260+m.wob)*1.5;
+  const lunge=now-m.atkAt<250?Math.sin((now-m.atkAt)/250*Math.PI)*8:0, ang=m.dir;
+  const w=sp.width*sc*(d.spr==='slime'?1:.9),h=sp.height*sc*(d.spr==='slime'?1:.9);
+  c.save();c.translate(Math.round(m.x),Math.round(m.y));
+  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(0,3,w*.42,4*sc,0,0,7);c.fill();
+  const flash=now-m.hitAt<120;
+  if(m.st.freeze>now)c.globalAlpha=.9;
+  const fx=m.dir===1?-1:1;c.scale(fx,1);
+  if(d.spr==='slime'){const sq=1+Math.sin(t/200+m.wob)*.06;c.drawImage(sp,-w/2+lunge*fx,-h*sq+bob,w,h*sq)}
+  else c.drawImage(sp,-w/2+lunge*fx,-h+bob+(d.spr==='bat'||d.spr==='bee'||d.spr==='ghost'?-10-Math.sin(t/180+m.wob)*4:0),w,h);
+  if(flash){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(255,255,255,.55)';c.fillRect(-w,-h*1.4,w*2,h*2);c.globalCompositeOperation='source-over'}
+  if(m.st.freeze>now){c.fillStyle='rgba(120,200,255,.45)';c.fillRect(-w/2,-h,w,h)}
+  if(d.boss&&d.spr==='slime'){px(c,-8,-h-4+bob,16,6,'#f2c14e');px(c,-8,-h-8+bob,3,4,'#f2c14e');px(c,-1,-h-9+bob,3,5,'#f2c14e');px(c,5,-h-8+bob,3,4,'#f2c14e')}
+  c.restore();
+  if(m.st.stun>now){c.fillStyle='#f2c14e';for(let i=0;i<3;i++){const a=t/200+i*2.1;c.fillRect(m.x+Math.cos(a)*10,m.y-h-4+Math.sin(a)*3,3,3)}}
+  if(m.st.poison>now){c.fillStyle='#9acb3a';c.fillRect(m.x-2,m.y-h-6-(t/60%8),3,3)}
+  if(m.st.prov>now){c.fillStyle='#ff6a4a';c.fillRect(m.x-1,m.y-h-12,3,6);c.fillRect(m.x-1,m.y-h-4,3,2)}}
+function drawObst(c,deco,tx,ty,type,t){
+  const x=tx*TS,y=ty*TS,h=hash(tx,ty);
+  if(type===3){const up=mapTile(tx,ty-1)!==3;
+    px(c,x,y,TS,TS,(tx+ty)&1?'#8a6a52':'#826248');px(c,x,y,TS,2,'#00000030');px(c,x+10,y+8,12,12,'#c8d8f0');px(c,x+12,y+10,8,8,'#3a4a6a');
+    if(up){px(c,x-2,y-4,TS+4,12,'#a8402f');px(c,x-2,y+4,TS+4,3,'#7a2a20')}return}
+  const border=tx<2||ty<2||tx>=M.w-2||ty>=M.h-2;
+  if(deco==='tree'||border&&deco!=='rock'&&deco!=='grave'){
+    px(c,x+12,y+14,8,18,'#6a4a2a');px(c,x+2,y-6,28,10,'#2f7a38');px(c,x-2,y+2,36,12,'#3a8a42');px(c,x+4,y-12,24,8,'#2f7a38');px(c,x+8,y-4,6,4,'#5ab058');
+  }else if(deco==='mush'){
+    const cols=['#c04a4a','#8a4ac0','#d88a30'];const cc=cols[(h*3)|0];px(c,x+11,y+8,10,24,'#e8dcc0');px(c,x,y-8,TS,14,cc);px(c,x+4,y-12,24,6,cc);px(c,x+5,y-4,5,5,'#fff8');px(c,x+20,y,6,4,'#fff8');
+  }else if(deco==='rock'||border&&deco==='rock'){
+    px(c,x+2,y+6,28,26,'#4a4640');px(c,x+6,y-2,20,12,'#5a564e');px(c,x+10,y-10,10,10,'#6a665e');px(c,x+4,y+10,6,4,'#78746c');
+  }else if(deco==='grave'||border){
+    if(h<.45){px(c,x+12,y+10,8,22,'#2a2230');px(c,x+4,y+4,10,3,'#2a2230');px(c,x+18,y-2,10,3,'#2a2230');px(c,x+14,y-6,3,8,'#2a2230')}
+    else{px(c,x+6,y+2,20,30,'#7a7a8c');px(c,x+8,y-2,16,6,'#7a7a8c');px(c,x+14,y+6,4,14,'#4a4a5a');px(c,x+10,y+10,12,3,'#4a4a5a')}
+  }}
+function drawNpc(c,n,t){
+  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(n.x,n.y+5,10,4,0,0,7);c.fill();
+  px(c,n.x-8,n.y-18,16,20,n.col);px(c,n.x-6,n.y-30,12,12,'#f1c9a0');px(c,n.x-7,n.y-33,14,6,'#4a3020');px(c,n.x-4,n.y-26,2,3,'#111');px(c,n.x+2,n.y-26,2,3,'#111');
+  px(c,n.x-8,n.y-20,16,3,'#0004');
+  c.font='700 10px "Noto Sans Thai",sans-serif';c.textAlign='center';c.fillStyle='#000';c.fillText(n.n,n.x+1,n.y-39);c.fillStyle='#ffe9a8';c.fillText(n.n,n.x,n.y-40);
+  c.fillStyle='#f2c14e';c.fillText('◆ '+n.tag,n.x,n.y-50+Math.sin(t/300)*2)}
+function drawPortal(c,p,t){
+  const r=22+Math.sin(t/300)*3;const g=c.createRadialGradient(p.x,p.y,2,p.x,p.y,r+8);g.addColorStop(0,'rgba(160,220,255,.9)');g.addColorStop(.6,'rgba(90,120,255,.55)');g.addColorStop(1,'rgba(90,120,255,0)');
+  c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,r+8,0,7);c.fill();
+  for(let i=0;i<6;i++){const a=t/500+i*1.05;c.fillStyle='#e8f4ff';c.fillRect(p.x+Math.cos(a)*r*.8,p.y+Math.sin(a)*r*.5-((t/20+i*9)%24),3,3)}
+  c.font='700 10px "Noto Sans Thai",sans-serif';c.textAlign='center';c.fillStyle='#000';c.fillText('→ '+p.label,p.x+1,p.y-30);c.fillStyle='#bfe4ff';c.fillText('→ '+p.label,p.x,p.y-31)}
+
+/* ============ combat ============ */
+function inRange(a,b,r){return Math.hypot(a.x-b.x,a.y-b.y)<=r}
+function calcHit(m,o){
+  const d=D;let base=o.magic?d.matk:d.atk;
+  if(!o.magic&&!o.sure){const ch=clamp(72+(d.hit-m.flee)*.8,22,99);if(Math.random()*100>ch)return{miss:1}}
+  let dmg=base*o.mult*rnd(.92,1.08);
+  const def=o.magic?m.mdef:m.def*(m.st.prov>now?1-(m.provP||0)/100:1);
+  dmg*=1-def/(def+120);
+  let crit=0;if(!o.magic&&Math.random()*100<d.crit*(o.cb||1)){dmg*=1.5;crit=1}
+  const em=elemMul(o.el||'neutral',m.d.el);dmg*=em;
+  if(o.el==='holy'&&o.magic&&P.cls==='priest'&&(m.d.race==='undead'||m.d.race==='demon')&&o.sk==='exorcism')dmg*=1.5;
+  if(m.d.boss)dmg*=.95;
+  return{dmg:Math.max(1,Math.round(dmg)),crit,em}}
+function applySt(tgt,fx,isMon){
+  if(!fx||Math.random()*100>fx.c)return false;
+  if(isMon&&tgt.d.boss&&fx.t!=='poison'&&fx.t!=='slow'&&fx.t!=='prov'){fxs.push({k:'txt',x:tgt.x,y:tgt.y-50,t:now,life:700,text:'ต้านทาน',col:'#aaa',vy:-20});return false}
+  tgt.st[fx.t]=now+fx.d;if(fx.t==='prov'){tgt.provP=fx.v;tgt.aggroP=1}
+  if(fx.t==='poison')tgt.poisonLv=P.lv;return true}
+function hitMon(m,o,delay=0){
+  if(m.dead)return 0;const r=calcHit(m,o);
+  if(r.miss){fxs.push({k:'txt',x:m.x,y:m.y-48,t:now,life:700,text:'MISS',col:'#aab',vy:-20});return 0}
+  m.hp-=r.dmg;m.hitAt=now;m.aggroP=1;
+  dmgLog.push([now,r.dmg]);
+  const col=r.crit?'#ffd23a':r.em>1?'#ff9a4a':r.em<1?'#9aa':'#fff';
+  fxs.push({k:'txt',x:m.x+rnd(-8,8),y:m.y-44,t:now+delay,life:900,text:(r.crit?'✦':'')+r.dmg,col,vy:-34,big:r.crit||r.dmg>400});
+  if(r.em>1)fxs.push({k:'txt',x:m.x,y:m.y-60,t:now,life:600,text:'ธาตุเด่น',col:'#ff9a4a',vy:-14,sm:1});
+  if(m.d.ai==='passive'||m.state==='idle'||m.state==='ret'){m.state='chase';m.target=1;
+    mons.forEach(o2=>{if(o2!==m&&!o2.dead&&o2.d.ai==='assist'&&o2.state==='idle'&&inRange(o2,m,220)){o2.state='chase'}})}
+  if(m.hp<=0)killMon(m);
+  return r.dmg}
+function killMon(m){
+  m.dead=1;m.state='dead';m.rsAt=now+(m.d.rs||rnd(7000,12000));m.hp=0;
+  const d=m.d;P.kills[m.id]=(P.kills[m.id]||0)+1;P.total.kills++;chk('kill');if(d.boss)chk('boss');
+  let f=1;const df=P.lv-d.lv;if(df>10)f=.5;if(df>25)f=.2;if(df<-10)f=.6;
+  gainExp(m.exp*f,m.exp*.7*f);
+  const g=ri(d.gold[0],d.gold[1]);P.gold+=g;P.total.gold+=g;
+  fxs.push({k:'txt',x:m.x,y:m.y-30,t:now,life:1000,text:'+'+g+'g',col:'#f2c14e',vy:-22,sm:1});
+  fxs.push({k:'ring',x:m.x,y:m.y,t:now,life:500,r:30,col:'#fff'});
+  for(const [id,pc] of d.drops){if(Math.random()*100<pc*DEV.dropMul){drops.push({id,q:1,x:m.x+rnd(-18,18),y:m.y+rnd(-10,14),t:now});
+    const it=IT[id];if(it.rare||id==='crystal'&&0||d.boss&&pc<100)log(`✦ ${d.n} ดรอป ${it.n}!`,'rare')}}
+  P.hunt.act.forEach(h=>{if(h.m===m.id&&h.k<h.n)h.k++});
+  if(P.target===m)P.target=null;
+  refreshWin()}
+function hurtP(dmg,src){
+  if(P.dead||DEV.god)return;
+  let v=dmg;if(src&&(src.d.race==='undead'||src.d.race==='demon'))v*=1-D.undeadRed/100;
+  v=Math.max(1,Math.round(v));P.hp-=v;P.combatAt=now;
+  fxs.push({k:'txt',x:P.x,y:P.y-50,t:now,life:800,text:'-'+v,col:'#ff5a5a',vy:-28});P.hitAt=now;
+  if(cast&&!P.buffs.endure?.until>now){cast=null;}
+  if(P.hp<=0){P.hp=0;die()}}
+function die(){
+  P.dead=1;P.target=null;P.auto.on=false;P.path=null;cast=null;P.deaths++;chk('die');
+  const l=Math.round(needExp(P.lv)*.01);P.exp=Math.max(0,P.exp-l);P.jexp=Math.max(0,P.jexp-Math.round(needJob(P.jlv)*.01));
+  $('#deathT').textContent=`เสีย Base/Job EXP 1% ของที่ต้องใช้ขึ้นเลเวล (ไม่เสียเลเวล/ไอเทม/Gold ตาม S31)`;$('#death').classList.add('on');updAuto()}
+function respawn(){
+  $('#death').classList.remove('on');P.dead=0;P.hp=Math.round(D.maxHp*.5);P.sp=Math.round(D.maxSp*.3);P.st={};P.buffs={};
+  gotoMap(1,{x:null});}
+function healP(n){P.hp=Math.min(D.maxHp,P.hp+n);fxs.push({k:'txt',x:P.x,y:P.y-50,t:now,life:800,text:'+'+Math.round(n),col:'#6fd08c',vy:-26})}
+
+/* skill use */
+function nearestMon(r,x=P.x,y=P.y){let b=null,bd=r;for(const m of mons){if(m.dead)continue;const d=Math.hypot(m.x-x,m.y-y);if(d<bd){bd=d;b=m}}return b}
+function skRange(s,r){return s.range||D.rng}
+function useSkill(id,auto){
+  const s=SK[id],r=P.skills[id]||0;
+  if(!s||!r||s.kind==='passive'||P.dead||locked||M.def.safe)return false;
+  if(P.st.stun>now||P.st.freeze>now){return false}
+  if((cd[id]||0)>now)return false;
+  if(cast)return false;
+  const sp=s.sp(r);if(P.sp<sp){if(!auto)log('SP ไม่พอ','bad');return false}
+  const needT=['melee','ranged','magic','debuff'].includes(s.kind);
+  let tg=P.target&&!P.target.dead?P.target:null;
+  if(needT&&!tg){tg=nearestMon(280);if(!tg){if(!auto)log('ไม่มีเป้าหมาย — คลิกมอนสเตอร์ก่อน','bad');return false}P.target=tg}
+  const rng=s.kind==='aoeSelf'?0:(s.range||D.rng);
+  if(s.kind==='aoeTarget'){if(!tg){tg=nearestMon(300);if(!tg){if(!auto)log('ไม่มีเป้าหมาย','bad');return false}P.target=tg}}
+  if((needT||s.kind==='aoeTarget')&&tg){const d=dist(P,tg);if(d>rng+ (s.kind==='aoeTarget'?0:14)){P.queued=id;return false}}
+  if(s.kind==='aoeSelf'&&!mons.some(m=>!m.dead&&inRange(m,P,s.rad+30))){if(!auto)log('ไม่มีศัตรูในรัศมี','bad');return false}
+  P.queued=null;P.path=null;
+  const dexRed=1-Math.min(.5,D.s.dex*.004);
+  const ct=s.cast?s.cast*dexRed:0;
+  if(tg&&tg.x!==P.x)P.dir=tg.x<P.x?1:0;
+  P.sp-=sp;P.skAt=now;
+  if(s.selfHp){P.hp=Math.max(1,P.hp-D.maxHp*s.selfHp)}
+  cd[id]=now+Math.max(s.cd,ct)+ (s.cast?200:0);
+  if(ct>0){cast={id,t0:now,t1:now+ct,tg,r};return true}
+  resolveSkill(id,r,tg);return true}
+function resolveSkill(id,r,tg){
+  const s=SK[id];chk('skill');P.atkAnim=now;
+  fxs.push({k:'txt',x:P.x,y:P.y-60,t:now,life:900,text:s.n,col:'#c9b3ff',vy:-14,sm:1});
+  const o={mult:s.mult(r),el:s.el,magic:!!s.magic,cb:id==='falcon_strike'?1.8:1,sk:id};
+  if(!s.magic&&P.eq.weapon&&s.el==='neutral'&&0)o.el='neutral';
+  const hits=s.hits(r),fx=s.fx?s.fx(r):null;
+  if(s.kind==='melee'||s.kind==='ranged'||s.kind==='magic'){
+    if(!tg||tg.dead)return;
+    proj(tg,s);
+    for(let i=0;i<hits;i++){const tt=tg;setTimeout(()=>{if(!tt.dead&&!P.dead){hitMon(tt,o);if(i===hits-1&&fx&&applySt(tt,fx,1))fxs.push({k:'txt',x:tt.x,y:tt.y-62,t:now,life:700,text:fxN(fx.t),col:'#f2c14e',vy:-14,sm:1})}},i*110)}
+  }else if(s.kind==='aoeSelf'||s.kind==='aoeTarget'){
+    const cx=s.kind==='aoeSelf'?P.x:tg.x,cy=s.kind==='aoeSelf'?P.y:tg.y;
+    fxs.push({k:'ring',x:cx,y:cy,t:now,life:600,r:s.rad,col:ELC[s.el]||'#fff',fill:1});
+    if(s.kind==='aoeTarget'){fxs.push({k:'proj',x:P.x,y:P.y-18,x2:cx,y2:cy,t:now,life:220,col:ELC[s.el]})}
+    const list=mons.filter(m=>!m.dead&&Math.hypot(m.x-cx,m.y-cy)<=s.rad).slice(0,12);
+    list.forEach(m=>{for(let i=0;i<hits;i++)setTimeout(()=>{if(!m.dead){hitMon(m,o);if(i===hits-1&&fx)applySt(m,fx,1)}},120+i*130)});
+  }else if(s.kind==='debuff'){
+    if(tg){applySt(tg,fx,1);tg.state='chase';fxs.push({k:'ring',x:tg.x,y:tg.y,t:now,life:500,r:30,col:'#ff6a4a'});}
+  }else if(s.kind==='buff'){
+    P.buffs[id]={until:now+s.dur(r),r};fxs.push({k:'ring',x:P.x,y:P.y,t:now,life:700,r:40,col:'#6fd08c'});log(`${s.n} Lv.${r} เริ่มทำงาน`,'skill');
+  }else if(s.kind==='heal'){
+    healP((P.lv+D.s.int*1.2)*(2+r*.8));fxs.push({k:'ring',x:P.x,y:P.y,t:now,life:700,r:40,col:'#fff'});
+  }else if(s.kind==='cure'){P.st={};healP(30);log('ล้างสถานะผิดปกติแล้ว','skill')}
+  refreshWin()}
+const fxN=t=>({stun:'STUN',freeze:'FREEZE',slow:'SLOW',poison:'POISON',prov:'PROVOKE'}[t]||t);
+function proj(tg,s){const c=s.el==='neutral'?'#e8e8f0':ELC[s.el];if(s.kind==='melee'){fxs.push({k:'slash',x:tg.x,y:tg.y-20,t:now,life:240,col:c});return}fxs.push({k:'proj',x:P.x,y:P.y-18,x2:tg.x,y2:tg.y-14,t:now,life:200,col:c,mag:!!s.magic})}
+function basicAttack(m){
+  const c=CLS[P.cls];P.atkAnim=now;P.nextAtk=now+D.delay*(P.buffs.aspd?.7:1);
+  if(m.x!==P.x)P.dir=m.x<P.x?1:0;
+  if(c.w==='sword'||false){fxs.push({k:'slash',x:m.x,y:m.y-20,t:now,life:200,col:'#e8e8f0'})}
+  else fxs.push({k:'proj',x:P.x,y:P.y-18,x2:m.x,y2:m.y-14,t:now,life:180,col:c.magic?'#9ad0ff':'#ddd',mag:!!c.magic});
+  hitMon(m,{mult:c.magic?.65:1,magic:!!c.magic,el:c.magic&&P.cls==='priest'?'holy':'neutral'})}
+function useItem(id,fromHot){
+  const d=IT[id];if(!d||P.dead||locked)return;if(!cntItem(id)){log(`ไม่มี ${d.n}`,'bad');return}
+  if(d.t==='use'){
+    if(d.heal||d.sp){if(now<potCd)return;potCd=now+500;}
+    if(d.heal){if(P.hp>=D.maxHp)return;healP(d.heal*(1+D.s.vit*.004))}
+    if(d.sp){if(P.sp>=D.maxSp)return;P.sp=Math.min(D.maxSp,P.sp+d.sp);fxs.push({k:'txt',x:P.x,y:P.y-50,t:now,life:800,text:'+'+d.sp+'SP',col:'#6aa8ff',vy:-26})}
+    if(d.wing==='town'){if(M.def.safe){log('อยู่ในเมืองแล้ว','bad');return}if(now-(P.combatAt||0)<3000){log('กำลังสู้อยู่ ใช้ไม่ได้','bad');return}delItem(id,1);gotoMap(1,{});return}
+    if(d.wing==='rand'){const p=freeNear(ri(6,M.w-7),ri(6,M.h-7),4);if(p){P.x=p.x;P.y=p.y;P.path=null}else return}
+    delItem(id,1);refreshWin()}}
+function setHot(i,o){P.hot[i]=o;renderHot()}
+function useHot(i){const h=P.hot[i];if(!h)return;if(h.t==='s')useSkill(h.id);else useItem(h.id)}
+
+/* ============ monster AI ============ */
+function updMon(m,dt){
+  const d=m.d;
+  if(m.dead){if(now>=m.rsAt){m.dead=0;m.hp=m.maxHp;m.x=m.hx;m.y=m.hy;m.state='idle';m.st={};m.aggroP=0}return}
+  if(m.st.poison>now&&(m.pt||0)<now){m.pt=now+1000;m.hp-=Math.max(2,Math.round(8+(m.poisonLv||1)*2));fxs.push({k:'txt',x:m.x,y:m.y-44,t:now,life:600,text:Math.max(2,Math.round(8+(m.poisonLv||1)*2)),col:'#9acb3a',vy:-18,sm:1});if(m.hp<=0){killMon(m);return}}
+  if(m.st.stun>now||m.st.freeze>now)return;
+  const dp=dist(m,P),slow=m.st.slow>now?.5:1;
+  const move=(tx,ty,sp)=>{const a=Math.atan2(ty-m.y,tx-m.x),vx=Math.cos(a)*sp*slow*dt,vy=Math.sin(a)*sp*slow*dt;
+    if(!blk(m.x+vx,m.y))m.x+=vx;if(!blk(m.x,m.y+vy))m.y+=vy;if(Math.abs(vx)>.05)m.dir=vx<0?1:0};
+  if(m.state==='idle'){
+    m.wt-=dt;if(m.wt<=0){m.wt=rnd(1.5,4.5);const a=rnd(0,6.28),r=rnd(10,60);m.tx=m.hx+Math.cos(a)*r;m.ty=m.hy+Math.sin(a)*r}
+    if(Math.hypot(m.tx-m.x,m.ty-m.y)>4)move(m.tx,m.ty,d.spd*.4);
+    if(!P.dead&&!M.def.safe&&(d.ai==='aggro'||d.ai==='assist')&&dp<(d.boss?190:130)&&now-(P.spawnAt||0)>1500){m.state='chase';mons.forEach(o=>{if(o!==m&&!o.dead&&o.d.ai==='assist'&&o.state==='idle'&&inRange(o,m,200))o.state='chase'})}
+  }else if(m.state==='chase'){
+    if(P.dead||dist(m,{x:m.hx,y:m.hy})>420||(dp>360)){m.state='ret';return}
+    if(dp>d.rng+8)move(P.x,P.y,d.spd*1.25);
+    else if(now>=m.nextAtk&&!P.dead){m.nextAtk=now+m.aspd*rnd(.9,1.1);m.atkAt=now;m.dir=P.x<m.x?1:0;
+      const ch=clamp(70+(m.hit-D.flee)*.9,25,98);
+      if(Math.random()*100<ch){const dmg=m.atk*rnd(.88,1.12)*(1-D.def/(D.def+120));hurtP(dmg,m);if(d.fx&&Math.random()*100<d.fx.c&&!P.st[d.fx.t]){P.st[d.fx.t]=now+d.fx.d;log(`ติดสถานะ ${fxN(d.fx.t)}`,'bad')}}
+      else fxs.push({k:'txt',x:P.x,y:P.y-50,t:now,life:600,text:'MISS',col:'#9fd',vy:-20,sm:1})}
+  }else if(m.state==='ret'){
+    move(m.hx,m.hy,d.spd*1.6);m.hp=Math.min(m.maxHp,m.hp+m.maxHp*.2*dt);
+    if(Math.hypot(m.hx-m.x,m.hy-m.y)<6){m.state='idle'}}
+}
+
+/* ============ main update ============ */
+function updP(dt){
+  if(P.dead)return;
+  const aT=now;
+  // statuses
+  if(P.st.poison>now&&(P.pt||0)<now){P.pt=now+1000;hurtP(Math.max(3,D.maxHp*.012),null)}
+  // regen
+  P.rg=(P.rg||0)+dt;
+  if(P.rg>=1){P.rg=0;const wr=weight()/D.maxW;if(wr<.5&&now-(P.combatAt||0)>2000||P.buffs.sanct?.until>now){P.hp=Math.min(D.maxHp,P.hp+D.hpRegen);P.sp=Math.min(D.maxSp,P.sp+D.spRegen)}
+    if(D.hot&&P.buffs.sanct?.until>now)healP((P.lv+D.s.int*1.2)*(1+D.hot*.5)*.5)}
+  // casting
+  if(cast){if(now>=cast.t1){const c=cast;cast=null;resolveSkill(c.id,c.r,c.tg)}return}
+  const frozen=P.st.stun>now||P.st.freeze>now;
+  let spd=D.spd*(P.st.slow>now?.55:1)*(weight()/D.maxW>.9?.7:1);
+  const kx=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),ky=(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0);
+  P.walk=false;
+  const step=(tx,ty,sp)=>{const a=Math.atan2(ty-P.y,tx-P.x),vx=Math.cos(a)*sp*dt,vy=Math.sin(a)*sp*dt;
+    const ox=P.x,oy=P.y;if(!blk(P.x+vx,P.y))P.x+=vx;if(!blk(P.x,P.y+vy))P.y+=vy;
+    if(Math.abs(vx)>Math.abs(vy)*.6)P.dir=vx<0?1:0;else P.dir=vy<0?3:2;P.walk=true;chk('move');return Math.hypot(P.x-ox,P.y-oy)};
+  if(frozen)return;
+  if(kx||ky){P.path=null;P.target=null;P.queued=null;P.auto.on&&0;const l=Math.hypot(kx,ky);const vx=kx/l*spd*dt,vy=ky/l*spd*dt;
+    if(!blk(P.x+vx,P.y))P.x+=vx;if(!blk(P.x,P.y+vy))P.y+=vy;P.walk=true;chk('move');if(kx)P.dir=kx<0?1:0;else P.dir=ky<0?3:2;return}
+  // target logic
+  let tg=P.target;if(tg&&tg.dead)tg=P.target=null;
+  if(tg&&!M.def.safe){
+    const rng=P.queued?(SK[P.queued].range||D.rng):D.rng, d=dist(P,tg);
+    if(d>rng+10){const wp=P.chasePath;if(!P.path||P.pathAt<now-500){P.path=findPath(P.x/TS|0,P.y/TS|0,tg.x/TS|0,tg.y/TS|0);P.pathAt=now}
+      if(P.path&&P.path.length){const w=P.path[0];if(Math.hypot(w.x-P.x,w.y-P.y)<6)P.path.shift();else step(w.x,w.y,spd)}else step(tg.x,tg.y,spd)}
+    else{P.path=null;
+      if(P.queued){if(useSkill(P.queued,true)){}else if(!cast&&!(cd[P.queued]>now)&&P.sp<SK[P.queued].sp(P.skills[P.queued]||1)){P.queued=null}}
+      if(!cast&&now>=P.nextAtk&&!(P.skAt&&now-P.skAt<260))basicAttack(tg);
+      if(tg.x!==P.x)P.dir=tg.x<P.x?1:0}
+    return}
+  if(P.path&&P.path.length){const w=P.path[0];if(Math.hypot(w.x-P.x,w.y-P.y)<6){P.path.shift();if(!P.path.length&&P.pendNpc){openNpc(P.pendNpc);P.pendNpc=null}}else step(w.x,w.y,spd)}
+  else if(P.pendNpc){const n=P.pendNpc;if(dist(P,n)<64){openNpc(n);P.pendNpc=null}else step(n.x,n.y+8,spd)}
+  else if(P.pendDrop){const dr=P.pendDrop;if(!drops.includes(dr)){P.pendDrop=null}else if(dist(P,dr)<22){pickup(dr);P.pendDrop=null}else step(dr.x,dr.y,spd)}
+  // portals
+  if(!locked)for(const p of M.portals){if(dist(P,p)<26){gotoMap(p.to,{from:p.from});break}}
+  // pick-up / loot
+  if(SET.autoLoot||P.auto.on&&P.auto.loot)for(const dr of drops){if(dist(P,dr)<30){pickup(dr);break}}
+}
+function pickup(dr){
+  const it=IT[dr.id];if(weight()+it.w*dr.q>D.maxW*1.0){log('น้ำหนักเกิน เก็บไม่ได้','bad');return}
+  drops.splice(drops.indexOf(dr),1);addItem(dr.id,dr.q);chk('drop');P.dropsSeen[dr.id]=1;
+  log(`ได้รับ ${it.n} x${dr.q}`,it.rare?'rare':'gain');refreshWin()}
+
+/* ============ auto hunt ============ */
+function autoTick(){
+  const A=P.auto;if(!A.on||P.dead||locked)return;
+  if(M.def.safe){A.on=false;updAuto();return}
+  if(P.hp/D.maxHp*100<A.hpP){for(const id of ['white_pot','orange_pot','red_pot'])if(cntItem(id)){useItem(id);break}}
+  if(P.sp/D.maxSp*100<A.spP&&cntItem('blue_pot'))useItem('blue_pot');
+  const pots=cntItem('red_pot')+cntItem('orange_pot')+cntItem('white_pot');
+  if(A.ret&&(pots<A.minPot||weight()/D.maxW>.92)){log('Auto: ยาใกล้หมด/น้ำหนักเกิน → กลับเมืองเติมของ','sys');supplyTrip();return}
+  if(A.buff&&!cast)for(const id in P.skills){const s=SK[id];if(s.kind==='buff'&&A.skills[id]&&!(P.buffs[id]?.until>now+3000)&&!((cd[id]||0)>now)&&P.sp>s.sp(P.skills[id])+10){if(useSkill(id,true))return}}
+  if(A.loot){let best=null,bd=300;for(const dr of drops){const d=dist(dr,P);if(d<bd&&Math.hypot(dr.x-A.ox,dr.y-A.oy)<A.rad*TS*1.3){bd=d;best=dr}}
+    if(best&&(!P.target||P.target.dead)){P.pendDrop=best;return}}
+  if(!P.target||P.target.dead){
+    let best=null,bd=A.rad*TS;
+    for(const m of mons){if(m.dead)continue;if(A.avoidBoss&&m.d.boss)continue;const d=Math.hypot(m.x-A.ox,m.y-A.oy);if(d<bd){bd=d;best=m}}
+    if(best){P.target=best;P.path=null}
+    else if(dist(P,{x:A.ox,y:A.oy})>TS*3){if(!P.path||!P.path.length){P.path=findPath(P.x/TS|0,P.y/TS|0,A.ox/TS|0,A.oy/TS|0)}}
+    return}
+  // skill priority: ordered list of enabled attack skills, strongest first
+  if(!cast){const tg=P.target,list=Object.keys(P.skills).filter(id=>A.skills[id]&&['melee','ranged','magic','aoeSelf','aoeTarget'].includes(SK[id].kind)).sort((a,b)=>SK[b].sp(P.skills[b])-SK[a].sp(P.skills[a]));
+    for(const id of list){const s=SK[id],r=P.skills[id];if((cd[id]||0)>now||P.sp<s.sp(r)+ (P.sp<D.maxSp*.15?999:0))continue;
+      if(s.kind==='aoeSelf'&&mons.filter(m=>!m.dead&&inRange(m,P,s.rad)).length<2)continue;
+      if(s.kind==='aoeTarget'&&mons.filter(m=>!m.dead&&inRange(m,tg,s.rad)).length<2)continue;
+      if(useSkill(id,true))break}}
+}
+function supplyTrip(){
+  const A=P.auto,om=M.id,ox=A.ox,oy=A.oy;A.on=false;P.target=null;
+  gotoMap(1,{},()=>{
+    const want=A.buy,have=cntItem('red_pot');let bought=0;
+    if(have<want){const n=Math.min(want-have,Math.floor((P.gold-100)/45));if(n>0){P.gold-=n*45;addItem('red_pot',n);bought=n}}
+    const sb=cntItem('blue_pot');if(sb<10){const n=Math.min(10-sb,Math.floor(P.gold/100));if(n>0){P.gold-=n*100;addItem('blue_pot',n)}}
+    // sell junk etc items
+    let sold=0;P.inv.filter(i=>IT[i.id].t==='etc'&&i.id!=='trial_seal'&&IT[i.id].p>0).forEach(i=>{sold+=IT[i.id].p*.5*i.q;});
+    P.inv=P.inv.filter(i=>!(IT[i.id].t==='etc'&&i.id!=='trial_seal'&&IT[i.id].p>0&&IT[i.id].p<2000));P.gold+=Math.round(sold);
+    P.hp=D.maxHp;P.sp=D.maxSp;
+    log(`Auto Supply: ซื้อยาแดง ${bought} ขวด, ขายของเก็บได้ ${fmt(sold)}g`,'sys');
+    if(cntItem('red_pot')<3){log('Auto: ซื้อยาไม่พอ หยุดทำงาน','bad');return}
+    gotoMap(om,{},()=>{P.auto.ox=ox;P.auto.oy=oy;P.auto.on=true;updAuto();log('Auto Hunt กลับมาทำงาน','sys')},true)});
+}
+function updAuto(){const on=P&&P.auto.on;$('#autoBadge').style.display=on?'block':'none';document.querySelectorAll('[data-dk=auto]').forEach(b=>b.classList.toggle('act',!!on))}
+function toggleAuto(){
+  if(P.dead)return;if(M.def.safe){log('เปิด Auto Hunt ในเมืองไม่ได้ ออกไปแมพล่าก่อน','bad');return}
+  const A=P.auto;A.on=!A.on;if(A.on){A.ox=P.x;A.oy=P.y;A.om=M.id;chk('auto');
+    for(const id in P.skills){if(A.skills[id]===undefined)A.skills[id]=true}
+    log('Auto Hunt เริ่ม (ใช้ยา สกิล เก็บของ และกลับเมืองเติมของตามที่ตั้งไว้)','sys')}
+  else{P.target=null;P.path=null;log('Auto Hunt หยุด','sys')}
+  updAuto();refreshWin()}
+
+/* ============ map switching ============ */
+function gotoMap(id,o,after,silent){
+  if(locked)return;locked=true;P.auto.on=false;updAuto();P.target=null;P.path=null;cast=null;
+  const L=$('#load');L.classList.add('on');$('#loadT').textContent='วาร์ปไป '+MAPS[id].n;$('#loadS').textContent='ตรวจสิทธิ์ → บันทึก → ปล่อยฉากเดิม → โหลดแมพใหม่';
+  const bar=$('#loadB');bar.style.width='0';let t0=performance.now();
+  const iv=setInterval(()=>{bar.style.width=Math.min(100,(performance.now()-t0)/5)+'%'},30);
+  setTimeout(()=>{
+    M=genMap(id);P.map=id;populate();
+    let sp;if(o.from==='west'){sp=M.portals[0]}else if(o.from==='east'){sp=M.portals[M.portals.length-1]}
+    if(o.from&&id!==1){const p=M.portals.find(q=>q.from===(o.from==='west'?'east':'west'));P.x=(p?p.x:M.spawn.x)+(o.from==='west'?3:-3)*TS;P.y=p?p.y:M.spawn.y}
+    else if(o.from&&id===1){P.x=M.portals[0].x-3*TS;P.y=M.portals[0].y}
+    else{P.x=M.spawn.x;P.y=M.spawn.y}
+    if(o.x!==undefined&&o.x!==null){P.x=o.x;P.y=o.y}
+    P.x=Math.max(70,Math.min(M.w*TS-70,P.x));
+    if(blk(P.x,P.y)){const q=freeNear(P.x/TS|0,P.y/TS|0,4);if(q){P.x=q.x;P.y=q.y}}
+    P.spawnAt=performance.now();
+    clearInterval(iv);bar.style.width='100%';
+    setTimeout(()=>{L.classList.remove('on');locked=false;chk('warp');$('#mapName').textContent=M.def.n+(M.def.lv==='Safe'?' · Safe':'  Lv.'+M.def.lv);
+      if(!silent)log(`เข้าสู่ ${M.def.n} (${M.def.real})`+(M.def.safe?' — เขตปลอดภัย':''),'sys');
+      sto.set('roka_save_v1',JSON.stringify(P));
+      if(after)after()},250)},420)}
+
+/* ============ rendering ============ */
+const OV=document.createElement('canvas'),ovx=OV.getContext('2d');
+function resize(){const dpr=1;VW=Math.round(innerWidth*dpr);VH=Math.round(innerHeight*dpr);cv.width=VW;cv.height=VH;ZS=Math.max(1,Math.round(Math.min(VW,VH)/420));if(VW<700)ZS=Math.max(1,Math.min(ZS,2));OV.width=Math.ceil(VW/8);OV.height=Math.ceil(VH/8)}
+addEventListener('resize',resize);
+function dayPhase(){const m=(Date.now()/1000)%720;return m/720} // 12 real minutes = 1 game day
+function nightA(){const p=dayPhase();return clamp(.5-Math.cos(p*Math.PI*2)*.55,0,.5)*.9}
+const rain=[];for(let i=0;i<90;i++)rain.push({x:Math.random(),y:Math.random(),s:.5+Math.random()});
+function render(t){
+  const w=VW/ZS,h=VH/ZS;
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#05070f';ctx.fillRect(0,0,VW,VH);
+  if(!P||!M)return;
+  cam.x=clamp(P.x-w/2,0,Math.max(0,M.w*TS-w));cam.y=clamp(P.y-h/2,0,Math.max(0,M.h*TS-h));
+  if(M.w*TS<w)cam.x=-(w-M.w*TS)/2;if(M.h*TS<h)cam.y=-(h-M.h*TS)/2;
+  cam.x=Math.round(cam.x);cam.y=Math.round(cam.y);
+  ctx.setTransform(ZS,0,0,ZS,-cam.x*ZS,-cam.y*ZS);ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(M.ground,0,0);
+  // portals under entities
+  for(const p of M.portals)drawPortal(ctx,p,t);
+  const x0=Math.max(0,cam.x/TS-2|0),x1=Math.min(M.w-1,(cam.x+w)/TS+3|0),y0=Math.max(0,cam.y/TS-2|0),y1=Math.min(M.h-1,(cam.y+h)/TS+4|0);
+  const list=[];
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const v=M.t[y*M.w+x];if(v===1||v===3)list.push({y:y*TS+TS,f:()=>drawObst(ctx,M.def.deco,x,y,v,t)})}
+  for(const n of M.npcs)list.push({y:n.y,f:()=>drawNpc(ctx,n,t)});
+  for(const b of bots)list.push({y:b.y,f:()=>{drawHuman(ctx,b.x,b.y,{cls:b.cls,hair:b.hair,skin:b.skin,dir:b.dir,walk:b.w,t});ctx.font='600 10px "Noto Sans Thai",sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(b.name,b.x+1,b.y-45);ctx.fillStyle='#9fe6ad';ctx.fillText(b.name,b.x,b.y-46);ctx.fillStyle='#8a93c0';ctx.font='9px "Noto Sans Thai",sans-serif';ctx.fillText(`<${b.guild}> Lv.${b.lv}`,b.x,b.y-36)}});
+  for(const m of mons){if(m.dead||m.x<cam.x-60||m.x>cam.x+w+60||m.y<cam.y-80||m.y>cam.y+h+60)continue;list.push({y:m.y,f:()=>{drawMon(ctx,m,t);
+    if(P.target===m){ctx.strokeStyle='#ff5a5a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(m.x,m.y+3,22*(m.d.sc||1)*.7,9,0,0,7);ctx.stroke()}
+    if(m.hp<m.maxHp||P.target===m){const bw=26*(m.d.sc?1.4:1),yy=m.y-(sprite(m.d.spr,m.d.pal).height*(m.d.sc||1)*.9)-8;ctx.fillStyle='#000';ctx.fillRect(m.x-bw/2-1,yy-1,bw+2,5);ctx.fillStyle=m.d.boss?'#f2c14e':'#e0524f';ctx.fillRect(m.x-bw/2,yy,bw*m.hp/m.maxHp,3)}}})}
+  for(const dr of drops)list.push({y:dr.y,f:()=>{const it=IT[dr.id],b=Math.sin(t/200+dr.x)*2;ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(dr.x-5,dr.y+4,10,3);
+    ctx.fillStyle=it.rare?'#f2c14e':it.col||(it.t==='use'?'#e0524f':it.t==='eq'?'#9ab':'#c8c8d8');ctx.fillRect(dr.x-5,dr.y-6+b,10,10);ctx.fillStyle='#000';ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(dr.x-5.5,dr.y-6.5+b,11,11);
+    if(it.rare){ctx.fillStyle='#fff';ctx.fillRect(dr.x+(Math.sin(t/150)*4|0),dr.y-12+b,2,2)}}});
+  if(!P.dead)list.push({y:P.y,f:()=>{
+    const aa=now-(P.atkAnim||0);drawHuman(ctx,P.x,P.y,{cls:P.cls,hair:P.hair,skin:P.skin,dir:P.dir,walk:P.walk,t,atk:aa<260?aa/260:0});
+    if(P.buffs.endure?.until>now){ctx.strokeStyle='#8ab';ctx.lineWidth=1;ctx.strokeRect(P.x-12,P.y-34,24,40)}
+    ctx.font='700 11px "Noto Sans Thai",sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(P.name,P.x+1,P.y-47);ctx.fillStyle='#fff';ctx.fillText(P.name,P.x,P.y-48);
+    if(cast){const pr=clamp((now-cast.t0)/(cast.t1-cast.t0),0,1);ctx.fillStyle='#000';ctx.fillRect(P.x-18,P.y-62,36,6);ctx.fillStyle='#6aa8ff';ctx.fillRect(P.x-17,P.y-61,34*pr,4);ctx.fillStyle='#fff';ctx.font='9px "Noto Sans Thai"';ctx.fillText(SK[cast.id].n,P.x,P.y-66)}
+    if(P.st.stun>now||P.st.freeze>now){ctx.fillStyle='#f2c14e';for(let i=0;i<3;i++){const a=t/200+i*2.1;ctx.fillRect(P.x+Math.cos(a)*10,P.y-52+Math.sin(a)*3,3,3)}}}});
+  list.sort((a,b)=>a.y-b.y);for(const l of list)l.f();
+  // fx
+  for(let i=fxs.length-1;i>=0;i--){const f=fxs[i],a=(now-f.t)/f.life;if(a>=1){fxs.splice(i,1);continue}if(a<0)continue;
+    if(f.k==='txt'){ctx.globalAlpha=1-a*a;ctx.font=`${f.big?'700 17':f.sm?'600 10':'700 13'}px "Pixelify Sans","Noto Sans Thai",sans-serif`;ctx.textAlign='center';const yy=f.y+f.vy*(now-f.t)/1000;ctx.fillStyle='#000';ctx.fillText(f.text,f.x+1,yy+1);ctx.fillStyle=f.col;ctx.fillText(f.text,f.x,yy);ctx.globalAlpha=1}
+    else if(f.k==='ring'){ctx.globalAlpha=(1-a)*.8;ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(.3+a*.7),0,7);if(f.fill){ctx.fillStyle=f.col;ctx.globalAlpha=(1-a)*.25;ctx.fill();ctx.globalAlpha=(1-a)*.9}ctx.stroke();ctx.globalAlpha=1}
+    else if(f.k==='slash'){ctx.globalAlpha=1-a;ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(f.x-14+a*6,f.y-12);ctx.lineTo(f.x+14-a*6,f.y+12);ctx.stroke();ctx.globalAlpha=1}
+    else if(f.k==='proj'){const px_=f.x+(f.x2-f.x)*a,py_=f.y+(f.y2-f.y)*a;ctx.fillStyle=f.col;if(f.mag){ctx.beginPath();ctx.arc(px_,py_,4,0,7);ctx.fill()}else{ctx.save();ctx.translate(px_,py_);ctx.rotate(Math.atan2(f.y2-f.y,f.x2-f.x));ctx.fillRect(-7,-1,14,2);ctx.restore()}}}
+  // night / dark overlay
+  const q=SET.q;
+  if(q!=='low'){
+    const dk=Math.min(.75,(M.def.dark||0)+(M.def.safe||M.id===4||M.id===7?0:nightA())*(M.id===4?.4:1)+(M.def.safe?nightA()*.8:0));
+    if(dk>.02){
+      ovx.setTransform(1,0,0,1,0,0);ovx.globalCompositeOperation='source-over';ovx.clearRect(0,0,OV.width,OV.height);ovx.fillStyle=`rgba(8,10,35,${dk})`;ovx.fillRect(0,0,OV.width,OV.height);
+      ovx.globalCompositeOperation='destination-out';const sx=(P.x-cam.x)*ZS/8,sy=(P.y-cam.y-14)*ZS/8,rr=(150+ (M.def.safe?100:0))*ZS/8;
+      const gr=ovx.createRadialGradient(sx,sy,rr*.15,sx,sy,rr);gr.addColorStop(0,'rgba(0,0,0,.95)');gr.addColorStop(1,'rgba(0,0,0,0)');ovx.fillStyle=gr;ovx.fillRect(0,0,OV.width,OV.height);
+      if(M.def.safe)for(const n of M.npcs){const nx=(n.x-cam.x)*ZS/8,ny=(n.y-cam.y-20)*ZS/8,r2=70*ZS/8;const g2=ovx.createRadialGradient(nx,ny,1,nx,ny,r2);g2.addColorStop(0,'rgba(0,0,0,.8)');g2.addColorStop(1,'rgba(0,0,0,0)');ovx.fillStyle=g2;ovx.fillRect(nx-r2,ny-r2,r2*2,r2*2)}
+      ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(OV,0,0,VW,VH);ctx.imageSmoothingEnabled=false}
+  }
+  if(M.def.rain&&q==='high'){ctx.setTransform(1,0,0,1,0,0);ctx.strokeStyle='rgba(170,200,255,.35)';ctx.lineWidth=1;ctx.beginPath();for(const r of rain){const x=((r.x*VW+t*.08*r.s)%VW),y=((r.y*VH+t*.5*r.s)%VH);ctx.moveTo(x,y);ctx.lineTo(x-3,y+10)}ctx.stroke()}
+  if(P.hitAt&&now-P.hitAt<160){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(255,40,40,${.25*(1-(now-P.hitAt)/160)})`;ctx.fillRect(0,0,VW,VH)}
+  minimap();
+}
+const mmc=$('#mm').getContext('2d');
+function minimap(){
+  const s=120/M.w;mmc.imageSmoothingEnabled=false;mmc.clearRect(0,0,120,120);mmc.drawImage(M.mini,0,0,120,120);
+  const dot=(x,y,c,r=2)=>{mmc.fillStyle=c;mmc.fillRect(x/TS*s-r/2,y/TS*s-r/2,r,r)};
+  for(const p of M.portals)dot(p.x,p.y,'#6ab4ff',4);for(const n of M.npcs)dot(n.x,n.y,'#f2c14e',3);
+  for(const m of mons)if(!m.dead)dot(m.x,m.y,m.d.boss?'#f2c14e':'#ff5a5a',m.d.boss?4:2);
+  for(const b of bots)dot(b.x,b.y,'#6fd08c',2);
+  dot(P.x,P.y,'#fff',4);mmc.strokeStyle='#ffffff55';mmc.strokeRect(cam.x/TS*s,cam.y/TS*s,VW/ZS/TS*s,VH/ZS/TS*s)}
+
+/* ============ loop ============ */
+let last=0,acc=0,fps=0,fc=0,ft=0;
+function frame(ts){
+  requestAnimationFrame(frame);
+  if(!P||!M||paused){last=ts;return}
+  const dt=Math.min(.06,(ts-last)/1000||0);last=ts;now=performance.now();
+  P.play+=dt;derive();
+  if(!locked){
+    updP(dt);for(const m of mons)if(dist(m,P)<900||m.dead||m.state!=='idle')updMon(m,dt);
+    for(const b of bots){b.wait-=dt;b.w=0;if(b.wait<=0&&Math.hypot(b.tx-b.x,b.ty-b.y)<5){const p=freeNear(b.x/TS|0,b.y/TS|0,6);if(p){b.tx=p.x;b.ty=p.y}b.wait=rnd(1,5)}
+      if(Math.hypot(b.tx-b.x,b.ty-b.y)>=5){const a=Math.atan2(b.ty-b.y,b.tx-b.x),vx=Math.cos(a)*50*dt,vy=Math.sin(a)*50*dt;if(!blk(b.x+vx,b.y))b.x+=vx;if(!blk(b.x,b.y+vy))b.y+=vy;b.dir=Math.abs(vx)>Math.abs(vy)?(vx<0?1:0):(vy<0?3:2);b.w=1}else b.tx=b.x}
+    acc+=dt;if(acc>.15){acc=0;autoTick()}
+    drops=drops.filter(d=>now-d.t<120000);
+  }
+  for(const k in P.buffs)if(P.buffs[k].until<now&&P.buffs[k].until)delete P.buffs[k];
+  render(ts);
+  fc++;ft+=dt;if(ft>=.5){fps=fc/ft;fc=0;ft=0;hud()}
+  if(now-lastSave>10000){lastSave=now;sto.set('roka_save_v1',JSON.stringify(P))}
+}
+function hud(){
+  $('#hNm').textContent=P.name;$('#hLv').textContent=`${CLS[P.cls].n.split(' ').pop()} · Lv.${P.lv}/${P.jlv}${P.awake?' ★'.repeat(P.awake):''}`;
+  const pc=(a,b)=>clamp(a/b*100,0,100)+'%';
+  $('#bHp').style.width=pc(P.hp,D.maxHp);$('#tHp').textContent=`HP ${fmt(P.hp)}/${fmt(D.maxHp)}`;
+  $('#bSp').style.width=pc(P.sp,D.maxSp);$('#tSp').textContent=`SP ${fmt(P.sp)}/${fmt(D.maxSp)}`;
+  $('#bEx').style.width=P.lv>=BCAP?'100%':pc(P.exp,needExp(P.lv));$('#bJx').style.width=P.jlv>=JCAP[P.awake]?'100%':pc(P.jexp,needJob(P.jlv));
+  const t=P.target;if(t&&!t.dead){$('#target').style.display='block';$('#tgName').textContent=`${t.d.n}  Lv.${t.d.lv}`;$('#tgBar').style.width=pc(t.hp,t.maxHp);$('#tgTxt').textContent=`${fmt(t.hp)}/${fmt(t.maxHp)}`;
+    $('#tgInfo').textContent=`${ELN[t.d.el]} · ${RACE[t.d.race]} · ${({S:'เล็ก',M:'กลาง',L:'ใหญ่'})[t.d.size]}`+(Object.keys(t.st).filter(k=>t.st[k]>now).map(k=>' · '+fxN(k)).join(''))}else $('#target').style.display='none';
+  dmgLog=dmgLog.filter(x=>now-x[0]<10000);const tot=dmgLog.reduce((a,x)=>a+x[1],0);$('#dps').textContent=dmgLog.length?`DPS ~${fmt(tot/Math.min(10,(now-dmgLog[0][0])/1000+1))}`:'';
+  const ph=dayPhase(),gm=Math.floor(ph*24),n=nightA();$('#clock').textContent=`${String(gm).padStart(2,'0')}:${String(Math.floor((ph*24-gm)*60)).padStart(2,'0')} ${n>.3?'🌙 กลางคืน':'☀ กลางวัน'}`;
+  if(DEV.fps){const f=$('#fps');f.style.display='block';f.innerHTML=`FPS ${fps.toFixed(0)} · map ${M.id} · tile ${(P.x/TS|0)},${(P.y/TS|0)}<br>mons ${mons.filter(m=>!m.dead).length}/${mons.length} · drops ${drops.length} · fx ${fxs.length}<br>build ${VER} · ping N/A`}else $('#fps').style.display='none';
+  const hs=document.querySelectorAll('.hs');hs.forEach((el,i)=>{const h=P.hot[i];const cdm=el.querySelector('.cdm'),q=el.querySelector('.q');if(!h){cdm.style.height=0;q.textContent='';return}
+    if(h.t==='s'){const s=SK[h.id],c=(cd[h.id]||0)-now,tot=Math.max(s.cd,300);cdm.style.height=c>0?clamp(c/tot*100,0,100)+'%':0;q.textContent=s.kind==='passive'?'':s.sp(P.skills[h.id]||1);el.style.opacity=P.sp<s.sp(P.skills[h.id]||1)?.5:1}
+    else{q.textContent=cntItem(h.id);el.style.opacity=cntItem(h.id)?1:.4;cdm.style.height=0}})}
+
+/* ============ input ============ */
+function s2w(ev){const r=cv.getBoundingClientRect();return{x:(ev.clientX-r.left)/r.width*VW/ZS+cam.x,y:(ev.clientY-r.top)/r.height*VH/ZS+cam.y}}
+cv.addEventListener('pointerdown',ev=>{
+  if(!P||locked||P.dead)return;ev.preventDefault();const w=s2w(ev);
+  if(bindSk){return}
+  let hit=null,hd=26;
+  for(const m of mons){if(m.dead)continue;const d=Math.hypot(m.x-w.x,m.y-14-w.y)*(m.d.sc?1/(m.d.sc*.7):1);if(d<hd){hd=d;hit=m}}
+  if(hit&&!M.def.safe){P.target=hit;P.path=null;P.pendNpc=null;P.pendDrop=null;return}
+  for(const n of M.npcs){if(Math.hypot(n.x-w.x,n.y-18-w.y)<24){P.pendNpc=n;P.target=null;P.path=findPath(P.x/TS|0,P.y/TS|0,n.x/TS|0,(n.y/TS|0)+1);return}}
+  for(const dr of drops){if(Math.hypot(dr.x-w.x,dr.y-w.y)<18){P.pendDrop=dr;P.target=null;P.path=null;return}}
+  for(const b of bots){if(Math.hypot(b.x-w.x,b.y-14-w.y)<22){log(`[ตรวจสอบ] ${b.name} <${b.guild}> ${CLS[b.cls].n} Lv.${b.lv} — ตัวจำลองในเดโม`,'sys');return}}
+  P.target=null;P.pendNpc=null;P.pendDrop=null;P.queued=null;
+  P.path=findPath(P.x/TS|0,P.y/TS|0,w.x/TS|0,w.y/TS|0);
+  if(!P.path)P.path=[{x:w.x,y:w.y}]},{passive:false});
+addEventListener('keydown',ev=>{
+  if(!P||$('#title').style.display!=='none')return;
+  const tag=(ev.target.tagName||'').toLowerCase();if(tag==='input'||tag==='select')return;
+  const k=ev.key.length===1?ev.key.toLowerCase():ev.key;keys[k]=true;
+  if(/^[0-9]$/.test(k)){useHot(k==='0'?9:+k-1);ev.preventDefault();return}
+  if(k==='Escape'){closeWin();bindSk=null;return}
+  if(k==='Tab'){ev.preventDefault();const c=mons.filter(m=>!m.dead&&dist(m,P)<340).sort((a,b)=>dist(a,P)-dist(b,P));if(c.length){const i=c.indexOf(P.target);P.target=c[(i+1)%c.length]}return}
+  if(k==='c')toggleWin('status');if(k==='k')toggleWin('skills');if(k==='i')toggleWin('inv');if(k==='h')toggleWin('hunt');if(k==='m')toggleWin('map');if(k==='`')toggleWin('dev');
+  if(k==='q'){useItem('red_pot')}
+  if(k==='a')toggleAuto();
+  if(k==='e'){const n=M.npcs.find(n=>dist(n,P)<70);if(n)openNpc(n)}
+});
+addEventListener('keyup',ev=>{const k=ev.key.length===1?ev.key.toLowerCase():ev.key;keys[k]=false});
+addEventListener('blur',()=>{keys={}});
+document.addEventListener('visibilitychange',()=>{});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ============ UI: hotbar/dock ============ */
+function iconHtml(kind,id,sm){
+  if(kind==='s'){const s=SK[id];return `<span class="ic${sm?' sm':''}" style="background:${skCol(s)}">${s.ic}</span>`}
+  const it=IT[id];const c=it.t==='use'?'#a8403a':it.t==='eq'?'#4a6a8a':it.t==='card'?'#a07a20':'#5a5f7a';
+  return `<span class="ic${sm?' sm':''}" style="background:${it.col&&it.t==='etc'?it.col+'':c};${it.t==='etc'&&it.col?'color:#111;text-shadow:none':''}">${esc([...it.n][0])}</span>`}
+function renderHot(){
+  const hb=$('#hotbar');hb.innerHTML='';
+  for(let i=0;i<10;i++){const h=P.hot[i],d=document.createElement('button');d.className='hs on'+(bindSk?' bind':'');d.type='button';
+    d.innerHTML=`<span class="k">${i===9?0:i+1}</span>${h?iconHtml(h.t,h.id):''}<span class="q"></span><i class="cdm" style="height:0"></i>`;
+    d.title=h?(h.t==='s'?SK[h.id].n:IT[h.id].n):'ว่าง';
+    d.onclick=()=>{if(bindSk){setHot(i,{t:bindSk.t,id:bindSk.id});log(`ผูก ${bindSk.t==='s'?SK[bindSk.id].n:IT[bindSk.id].n} ที่ช่อง ${i===9?0:i+1}`,'sys');bindSk=null;renderHot();return}useHot(i)};
+    hb.appendChild(d)}}
+const DOCK=[['status','สถานะ'],['skills','สกิล'],['inv','ของ'],['hunt','ล่า'],['auto','Auto'],['map','แผนที่'],['dev','Dev']];
+function renderDock(){const d=$('#dock');d.innerHTML=DOCK.map(([k,n])=>`<button type="button" data-dk="${k}">${n}</button>`).join('');d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.dk;if(k==='auto'&&W.tab==='auto'&&W.open){closeWin();return}toggleWin(k)});updAuto()}
+
+/* ============ UI: windows ============ */
+const TABS=[['status','สถานะ'],['skills','สกิล'],['inv','กระเป๋า'],['hunt','ล่า/สมุดมอน'],['auto','Auto Hunt'],['map','แผนที่โลก'],['dev','Dev/ตั้งค่า']];
+function toggleWin(t){if(W.open&&W.tab===t&&!W.npc)closeWin();else openWin(t)}
+function openWin(t,npc){W.open=true;W.tab=t;W.npc=npc||null;$('#win').classList.add('open');renderWin()}
+function closeWin(){W.open=false;W.npc=null;$('#win').classList.remove('open')}
+function refreshWin(){if(W.open&&!document.activeElement?.matches?.('#wb input,#wb select'))renderWin(true)}
+$('#wx').onclick=closeWin;
+function renderWin(keep){
+  const wb=$('#wb'),sc=wb.scrollTop;
+  $('#tabs').innerHTML=W.npc?`<button class="act">${esc(W.npc.n)}</button>`:TABS.map(([k,n])=>`<button data-t="${k}" class="${W.tab===k?'act':''}">${n}</button>`).join('');
+  $('#tabs').querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>openWin(b.dataset.t));
+  const R={status:wStatus,skills:wSkills,inv:wInv,hunt:wHunt,auto:wAuto,map:wMap,dev:wDev};
+  wb.innerHTML=W.npc?wNpc(W.npc):R[W.tab]();
+  if(keep)wb.scrollTop=sc;
+  document.querySelectorAll('#dock button').forEach(b=>b.classList.toggle('act',W.open&&!W.npc&&b.dataset.dk===W.tab));
+  bindWin()}
+function bindWin(){$('#wb').querySelectorAll('[data-a]').forEach(el=>{const f=()=>{const a=el.dataset.a;if(ACT[a])ACT[a](el.dataset.p,el)};if(el.tagName==='INPUT'||el.tagName==='SELECT')el.onchange=f;else el.onclick=f})}
+const bar=(p,c)=>`<div class="bar thin" style="height:8px"><i style="width:${clamp(p,0,100)}%;background:${c}"></i></div>`;
+function wStatus(){
+  const s=D.s,keys=[['str','STR','ATK ประชิด/น้ำหนัก'],['agi','AGI','ASPD/FLEE'],['vit','VIT','HP/DEF'],['int','INT','MATK/SP'],['dex','DEX','HIT/ATK ธนู/ลดแคสต์'],['luk','LUK','Critical']];
+  const cost=v=>Math.floor((v-1)/10)+2;
+  const nb=P.lv>=BCAP?'MAX':`${fmt(P.exp)}/${fmt(needExp(P.lv))}`,nj=P.jlv>=JCAP[P.awake]?'MAX':`${fmt(P.jexp)}/${fmt(needJob(P.jlv))}`;
+  return `<h3>${esc(P.name)} — ${CLS[P.cls].th}</h3>
+  <p class="mut">${CLS[P.cls].role} · Awakening ${P.awake}/3 · Job cap ${JCAP[P.awake]}</p>
+  <div class="grid2"><div>Base Lv.${P.lv} <span class="mut">${nb}</span>${bar(P.exp/needExp(P.lv)*100,'var(--exp)')}</div><div>Job Lv.${P.jlv} <span class="mut">${nj}</span>${bar(P.jexp/needJob(P.jlv)*100,'var(--job)')}</div></div>
+  <h3>Status Point: <span class="gold">${P.stPts}</span></h3>
+  ${keys.map(([k,n,d])=>{const c=cost(P.stats[k]);return `<div class="row"><b style="width:38px">${n}</b><div class="g"><b>${P.stats[k]}${s[k]!==P.stats[k]?` <span class="ok">+${s[k]-P.stats[k]}</span>`:''}</b><small>${d} · ต้องใช้ ${c} แต้ม</small></div><button class="btn sm" data-a="stat" data-p="${k}" ${P.stPts<c||P.stats[k]>=99?'disabled':''}>+</button></div>`}).join('')}
+  <h3>ค่าสถานะรอง</h3>
+  <div class="grid2">${[['ATK',D.atk],['MATK',D.matk],['DEF',D.def],['MDEF',D.mdef],['HIT',D.hit],['FLEE',D.flee],['CRIT %',D.crit],['ดีเลย์โจมตี',D.delay+' ms'],['ระยะ',Math.round(D.rng)+' px'],['เดิน',Math.round(D.spd)],['HP ฟื้น/วิ',D.hpRegen],['SP ฟื้น/วิ',D.spRegen]].map(([a,b])=>`<div class="stat"><span class="mut">${a}</span><b>${typeof b==='number'?(b%1?b.toFixed(1):b):b}</b></div>`).join('')}</div>
+  <h3>อุปกรณ์ที่สวมอยู่</h3>${['weapon','armor','acc','card'].map(sl=>{const e=P.eq[sl];return `<div class="row">${e?iconHtml('i',e.id,1):'<span class="ic sm" style="background:#222"> </span>'}<div class="g"><b>${SLOTN[sl]}: ${e?esc(IT[e.id].n)+(e.ref?` <span class="gold">+${e.ref}</span>`:''):'<span class="mut">ว่าง</span>'}</b><small>${e?esc(IT[e.id].d||''):''}</small></div>${e?`<button class="btn sm" data-a="unequip" data-p="${sl}">ถอด</button>`:''}</div>`}).join('')}
+  <h3>ตั้งค่าเสริม</h3><button class="btn" data-a="resetStat">รีเซ็ต Status (เดโมฟรี)</button> <button class="btn" data-a="resetSkill">รีเซ็ตสกิล</button>
+  <p class="hint">เสียชีวิตแล้ว ${P.deaths} ครั้ง · ฆ่ามอนสเตอร์รวม ${fmt(P.total.kills)} · เวลาเล่น ${Math.floor(P.play/60)} นาที</p>`}
+function wSkills(){
+  const t=['Base','Awakening I','Awakening II','Awakening III'];
+  const mine=Object.values(SK).filter(s=>s.cls===P.cls);
+  const can=s=>{const r=P.skills[s.id]||0;if(r>=s.max)return 0;if(s.tier>P.awake)return 0;if(!P.pool.slice(s.tier).some(v=>v>0))return 0;if(s.pre)for(const k in s.pre)if((P.skills[k]||0)<s.pre[k])return 0;return 1};
+  return `<h3>Skill Point — ${P.pool.map((v,i)=>`${['Base','I','II','III'][i]}: <span class="gold">${v}</span>`).join(' · ')}</h3>
+  <p class="hint">แต้มขั้นสูงใช้ย้อนอัพสกิลขั้นต่ำได้ แต่แต้มขั้นต่ำใช้อัพขั้นสูงไม่ได้ (S18). ผูกสกิลกับช่องฮอตบาร์: กด “ผูก” แล้วกดช่องด้านล่างจอ</p>
+  ${[0,1,2,3].map(ti=>{const l=mine.filter(s=>s.tier===ti);return `<h3>${t[ti]}${ti>P.awake?' <span class="pill">ล็อก — ต้อง Awakening '+ti+'</span>':''}</h3>${l.length?l.map(s=>{const r=P.skills[s.id]||0,lock=ti>P.awake;
+     return `<div class="row" style="${lock?'opacity:.45':''}">${iconHtml('s',s.id)}<div class="g"><b>${s.n} <span class="mut">${r}/${s.max}</span> <span class="pill">${s.kind==='passive'?'Passive':s.kind}</span>${s.el!=='neutral'?`<span class="pill" style="color:${ELC[s.el]}">${ELN[s.el]}</span>`:''}</b><small>${s.d}${r&&s.kind!=='passive'?` · SP ${s.sp(r)} · CD ${(s.cd/1000).toFixed(1)}s`:''}${s.pre?' · ต้องการ '+Object.entries(s.pre).map(([k,v])=>SK[k].n+' '+v).join(', '):''}</small></div>
+     ${r&&s.kind!=='passive'?`<button class="btn sm" data-a="bind" data-p="${s.id}">ผูก</button>`:''}<button class="btn sm pri" data-a="learn" data-p="${s.id}" ${can(s)?'':'disabled'}>+</button></div>`}).join(''):`<p class="mut">${ti===0?'':'สกิลชุดนี้ยังไม่เปิดในเดโม (ตามเอกสารมีเนื้อหาจริงเมื่อ Skill Database ครบ)'}</p>`}`}).join('')}`}
+function equipOK(it,d){return (!d.cls||d.cls===P.cls)&&P.lv>=(d.lv||0)}
+function wInv(){
+  const wt=weight(),mw=D.maxW,sorted=[...P.inv].sort((a,b)=>({eq:0,card:1,use:2,etc:3})[IT[a.id].t]-({eq:0,card:1,use:2,etc:3})[IT[b.id].t]);
+  return `<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">กระเป๋า</h3><span class="gold">${fmt(P.gold)} g</span></div>
+  <div class="mut" style="margin:4px 0 6px">น้ำหนัก ${wt}/${mw} (${Math.round(wt/mw*100)}%) ${wt/mw>=.9?'<span class="bad">— เดินช้า/ไม่ควรเก็บเพิ่ม</span>':wt/mw>=.5?'<span class="gold">— ≥50% ไม่ฟื้นเองตามธรรมชาติ</span>':''}</div>${bar(wt/mw*100,wt/mw>.9?'var(--bad)':wt/mw>.5?'var(--gold)':'var(--ok)')}
+  <div style="margin-top:8px">${sorted.length?sorted.map(e=>{const d=IT[e.id],ok=d.t==='eq'?equipOK(e,d):1;
+   return `<div class="row">${iconHtml('i',e.id)}<div class="g"><b style="${d.rare?'color:var(--gold)':''}">${esc(d.n)}${e.ref?` <span class="gold">+${e.ref}</span>`:''}${d.t!=='eq'?` <span class="mut">x${e.q}</span>`:''}</b><small>${esc(d.d||'')}${d.t==='eq'&&!ok?` <span class="bad">· ใช้ไม่ได้ (${d.cls&&d.cls!==P.cls?CLS[d.cls].n:'ต้อง Lv.'+d.lv})</span>`:''} · ${d.w} น.หนัก · ขาย ${fmt(d.p*.5)}g</small></div>
+   ${d.t==='use'?`<button class="btn sm" data-a="use" data-p="${e.id}">ใช้</button><button class="btn sm" data-a="bindI" data-p="${e.id}">ผูก</button>`:''}${d.t==='eq'||d.t==='card'?`<button class="btn sm pri" data-a="equip" data-p="${P.inv.indexOf(e)}" ${ok?'':'disabled'}>สวม</button>`:''}
+   <button class="btn sm" data-a="drop" data-p="${P.inv.indexOf(e)}" title="ทิ้ง">ทิ้ง</button></div>`}).join(''):'<p class="mut">ว่างเปล่า</p>'}</div>`}
+function wHunt(){
+  const mons_=Object.keys(MON).filter(k=>!MON[k].boss||1),act=P.hunt.act;
+  return `<h3>Hunt Board <span class="mut" style="font-family:var(--body);font-size:12px">Hunt Point: <b class="gold">${P.hunt.pts}</b></span></h3>
+  <p class="hint">รับภารกิจล่าได้ที่เสมียน Brin ในเมือง (คลิก NPC). ไม่จำเป็นต้องรับภารกิจจึงฟาร์มได้ (S27)</p>
+  ${act.length?act.map((h,i)=>{const d=MON[h.m];return `<div class="row"><div class="g"><b>ล่า ${d.n} ${h.k}/${h.n}</b>${bar(h.k/h.n*100,'var(--exp)')}<small>รางวัล ${fmt(h.gold)}g + ${h.hp} Hunt Point</small></div></div>`}).join(''):'<p class="mut">ยังไม่มีภารกิจ</p>'}
+  <h3>สมุดมอนสเตอร์ (Monster Encyclopedia)</h3>
+  ${mons_.map(id=>{const d=MON[id],k=P.kills[id]||0;
+    if(!k)return `<div class="row" style="opacity:.55"><span class="ic sm" style="background:#222">?</span><div class="g"><b>???</b><small>ยังไม่เคยพบ</small></div></div>`;
+    return `<div class="row"><span class="ic sm" style="background:${ELC[d.el]}">${esc(d.n[0])}</span><div class="g"><b>${d.n} <span class="mut">Lv.${d.lv}</span> <span class="mut">ฆ่า ${k}</span></b><small>${ELN[d.el]} · ${RACE[d.race]} · ${({S:'เล็ก',M:'กลาง',L:'ใหญ่'})[d.size]} · ${d.ai==='passive'?'ไม่โจมตีก่อน':d.ai==='assist'?'ช่วยพวกเดียวกัน':'เห็นแล้วโจมตี'}<br>ดรอป: ${d.drops.map(([i,p])=>P.dropsSeen[i]||k>=20?`${IT[i].n} (${p}%)`:'???').join(', ')}</small></div></div>`}).join('')}`}
+function wAuto(){
+  const A=P.auto,sk=Object.keys(P.skills).filter(id=>['melee','ranged','magic','aoeSelf','aoeTarget','buff'].includes(SK[id].kind));
+  return `<h3>Auto Hunt</h3>
+  <p class="hint">ใช้ยา/สกิลจริง ตามกฎเดียวกับเล่นเอง ไม่ล่าบอสถ้าเปิด “หลีกเลี่ยงบอส” (S28–S29). ในเดโมนี้ Auto รันบนเบราว์เซอร์นี้เท่านั้น (ต้องเปิดแท็บไว้) — ของจริงตามเอกสารต้องรันบน Server.</p>
+  <button class="btn ${A.on?'':'pri'}" data-a="auto" style="width:100%;padding:8px">${A.on?'■ หยุด Auto Hunt':'▶ เริ่ม Auto Hunt (ในจุดที่ยืนอยู่)'}</button>
+  <h3>เงื่อนไข</h3>
+  <label class="hint">รัศมีค้นหามอนสเตอร์: ${A.rad} tile<input type="range" min="3" max="20" value="${A.rad}" data-a="aset" data-p="rad"></label>
+  <label class="hint">ใช้ยา HP เมื่อต่ำกว่า: ${A.hpP}%<input type="range" min="10" max="90" value="${A.hpP}" data-a="aset" data-p="hpP"></label>
+  <label class="hint">ใช้ยา SP เมื่อต่ำกว่า: ${A.spP}%<input type="range" min="0" max="80" value="${A.spP}" data-a="aset" data-p="spP"></label>
+  <label class="hint">กลับเมืองเมื่อยา HP น้อยกว่า: ${A.minPot} ขวด<input type="range" min="0" max="30" value="${A.minPot}" data-a="aset" data-p="minPot"></label>
+  <label class="hint">ซื้อยาแดงเติมให้ถึง: ${A.buy} ขวด<input type="range" min="10" max="100" step="5" value="${A.buy}" data-a="aset" data-p="buy"></label>
+  <label class="chk"><input type="checkbox" ${A.loot?'checked':''} data-a="atog" data-p="loot"> เก็บของอัตโนมัติ</label>
+  <label class="chk"><input type="checkbox" ${A.ret?'checked':''} data-a="atog" data-p="ret"> กลับเมืองเติมของ (Auto Return + Supply) แล้วกลับมาฟาร์มต่อ</label>
+  <label class="chk"><input type="checkbox" ${A.buff?'checked':''} data-a="atog" data-p="buff"> ร่ายบัฟอัตโนมัติเมื่อหมด</label>
+  <label class="chk"><input type="checkbox" ${A.avoidBoss?'checked':''} data-a="atog" data-p="avoidBoss"> หลีกเลี่ยงบอส/MVP</label>
+  <h3>สกิลที่อนุญาตให้ Auto ใช้</h3>
+  ${sk.length?sk.map(id=>`<label class="chk"><input type="checkbox" ${A.skills[id]!==false?'checked':''} data-a="askill" data-p="${id}"> ${iconHtml('s',id,1)} ${SK[id].n} <span class="mut">SP ${SK[id].sp(P.skills[id])}</span></label>`).join(''):'<p class="mut">ยังไม่มีสกิลโจมตี — ไปเรียนที่แท็บสกิลก่อน</p>'}`}
+function wMap(){
+  const all=[['ROKA',[[1,'นครหลวง ROKA','Safe'],[2,'ทุ่งหญ้าเขียว','1–8'],[3,'ป่าเห็ด','5–12'],[4,'ถ้ำหมาป่า','10–18'],[5,'เหมืองร้าง','15–22'],[6,'ฟาร์มตะวันทอง','18–25'],[7,'สุสานอัศวิน','25–35'],[8,'วิหารแสง','30–40'],[9,'ป้อมชายแดน','35–45'],[10,'หุบเขามังกร','40–50'],[11,'สมรภูมิโบราณ','40–55']]],
+   ['NOXHAR',[[12,'นครปีศาจ','Safe'],[13,'ทุ่งเถ้าถ่าน','55–65'],[14,'ป่าต้องสาป','60–70'],[15,'สุสานปีศาจ','65–75'],[16,'ถ้ำลาวา','70–80'],[17,'หุบเขากระดูก','75–85'],[18,'แม่น้ำโลหิต','80–90'],[19,'คุกใต้พิภพ','85–95'],[20,'วิหารทมิฬ','90–100'],[21,'ภูเขาอสูร','95–100'],[22,'บัลลังก์อเวจี','100+']]],
+   ['AETHERIA',[[23,'เมืองลอยฟ้า','Safe'],[24,'ทุ่งเมฆา','45–55'],[25,'สะพานนภา','50–60'],[26,'สวนเทพเจ้า','55–65'],[27,'เหมืองผลึกฟ้า','60–70'],[28,'เกาะสายฟ้า','65–75'],[29,'หอคอยวายุ','70–80'],[30,'วิหารนภา','75–85'],[31,'ประตูสวรรค์','80–90'],[32,'เกาะมังกรฟ้า','85–95'],[33,'บัลลังก์เทพ','90–100']]],
+   ['SYLVARA',[[34,'เมืองพงไพร','Safe'],[35,'ป่าเริ่มต้น','10–20'],[36,'ป่าเห็ดพิษ','15–25'],[37,'บึงมรณะ','20–30'],[38,'ถ้ำแมงมุม','25–35'],[39,'ป่าภูต','30–40'],[40,'ทะเลสาบจันทรา','35–45'],[41,'ต้นไม้บรรพกาล','40–50'],[42,'วิหารธรรมชาติ','45–55'],[43,'ป่ามายา','50–65'],[44,'ใจกลางพงไพร','60–75']]]];
+  return `<h3>World Map — 4 อาณาจักร / 44 แมพ</h3><p class="hint">เดโมเปิดให้เล่น 5 แมพ (สว่าง) ที่เหลือคือรายชื่อจากเอกสาร S09 ยังไม่สร้างเนื้อหา. ขนาดแมพในเดโมย่อเหลือ 72×72 tile (เอกสารกำหนด 512–1,024) เพื่อให้ทดสอบเล่นได้ทันที — ไม่มี Chunk Streaming</p>
+  <div class="row" style="background:#1d2440"><div class="g"><b>อยู่ที่: ${M.def.n}</b><small>ตำแหน่ง tile ${P.x/TS|0}, ${P.y/TS|0} · Lv.แนะนำ ${M.def.lv}</small></div></div>
+  ${all.map(([r,l])=>`<h3>${r}</h3><div class="grid2">${l.map(([id,n,lv])=>{const on=MAPS[id];return `<div class="stat" style="${on?'border-color:var(--gold)':'opacity:.4'}"><span>${String(id).padStart(2,'0')} ${n}</span><b class="${on?'gold':'mut'}">${lv}</b></div>`}).join('')}</div>`).join('')}`}
+function wDev(){
+  return `<h3>Dev Playtest Mode (S77)</h3><p class="hint">แผงทดสอบเท่านั้น — ไม่ใช่ระบบผู้เล่น. เวอร์ชัน ${VER}.</p>
+  <div class="grid2">
+  <label class="hint">ตัวคูณ EXP ×${DEV.expMul}<input type="range" min="1" max="50" value="${DEV.expMul}" data-a="dset" data-p="expMul"></label>
+  <label class="hint">ตัวคูณดรอป ×${DEV.dropMul}<input type="range" min="1" max="100" value="${DEV.dropMul}" data-a="dset" data-p="dropMul"></label></div>
+  <label class="chk"><input type="checkbox" ${DEV.god?'checked':''} data-a="dtog" data-p="god"> อมตะ (ไม่โดนดาเมจ)</label>
+  <label class="chk"><input type="checkbox" ${DEV.fps?'checked':''} data-a="dtog" data-p="fps"> Debug overlay (FPS, tile, entities)</label>
+  <label class="chk"><input type="checkbox" ${SET.autoLoot?'checked':''} data-a="stog" data-p="autoLoot"> เก็บของอัตโนมัติเมื่อเดินทับ</label>
+  <label class="hint">คุณภาพกราฟิก (ลดเฉพาะ แสง/สภาพอากาศ ไม่กระทบกลไก)<select data-a="sq">${['low','med','high'].map(q=>`<option ${SET.q===q?'selected':''}>${q}</option>`).join('')}</select></label>
+  <h3>ทางลัดทดสอบ</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:5px">
+  <button class="btn" data-a="dlv" data-p="1">Base +1</button><button class="btn" data-a="dlv" data-p="10">Base +10</button><button class="btn" data-a="dlv" data-p="30">Base +30</button>
+  <button class="btn" data-a="djob" data-p="10">Job +10</button><button class="btn" data-a="djob" data-p="50">Job +50</button>
+  <button class="btn" data-a="dgold">+50,000g</button><button class="btn" data-a="dseal">+15 ตราทดสอบ</button><button class="btn" data-a="dcrys">+10 ผลึกตีบวก</button><button class="btn" data-a="dheal">ฟื้นเต็ม</button><button class="btn" data-a="dboss">เรียกบอสแมพนี้</button></div>
+  <h3>วาร์ปทดสอบ</h3><div style="display:flex;flex-wrap:wrap;gap:5px">${ORDER.map(i=>`<button class="btn" data-a="dwarp" data-p="${i}">${MAPS[i].n}</button>`).join('')}</div>
+  <h3>Playtest Checklist</h3>${CHK.map(([k,n])=>`<div class="cl ${P.chk[k]?'d':''}"><i></i>${n}</div>`).join('')}
+  <h3>บันทึก</h3><button class="btn" data-a="save">บันทึกเดี๋ยวนี้</button> <button class="btn" data-a="wipe">ลบเซฟแล้วเริ่มใหม่</button>
+  <p class="hint">ระบบที่ยังไม่รวมในเดโมนี้: Pet/Mount, Rune, Passive Tree 90 โหนด, Crafting/Enchant, Guild/PvP/GvG, Random Dungeon, Endless Tower, World Boss ที่มีเงื่อนไข, ตลาดกลาง P2P, Mail, Costume/Cash Shop, Multiplayer จริง (ผู้เล่นอื่นเป็นตัวจำลอง), Awakening II–III, Offline Hunt</p>`}
+function wNpc(n){
+  if(n.kind==='shop'){
+    const buy=Object.values(IT).filter(i=>i.buy&&(i.t!=='eq'||equipOK({},i)||1)).filter(i=>i.t!=='eq'||!i.cls||i.cls===P.cls);
+    const sell=P.inv.filter(e=>!(e.id==='trial_seal'));
+    return `<h3>ร้านค้า — ${esc(n.n)}</h3><div class="mut">Gold: <b class="gold">${fmt(P.gold)}</b></div>
+    <div class="grid2"><div><h3>ซื้อ</h3>${buy.map(i=>`<div class="row">${iconHtml('i',i.id,1)}<div class="g"><b>${esc(i.n)}</b><small>${Math.round(i.buy)}g${i.t==='eq'?` · Lv.${i.lv||1}`:''}</small></div><button class="btn sm pri" data-a="buy" data-p="${i.id}" ${P.gold<i.buy?'disabled':''}>ซื้อ</button>${i.t==='use'?`<button class="btn sm" data-a="buy10" data-p="${i.id}" ${P.gold<i.buy*10?'disabled':''}>x10</button>`:''}</div>`).join('')}</div>
+    <div><h3>ขาย <button class="btn sm" data-a="sellJunk">ขายของเก็บทั้งหมด</button></h3>${sell.length?sell.map(e=>`<div class="row">${iconHtml('i',e.id,1)}<div class="g"><b>${esc(IT[e.id].n)}${e.ref?` +${e.ref}`:''} ${IT[e.id].t==='eq'?'':'x'+e.q}</b><small>${Math.round(IT[e.id].p*.5)}g/ชิ้น</small></div><button class="btn sm" data-a="sell" data-p="${P.inv.indexOf(e)}">ขาย</button></div>`).join(''):'<p class="mut">ไม่มีของขาย</p>'}</div></div>`}
+  if(n.kind==='refine'){
+    const sl=['weapon','armor'];
+    return `<h3>ตีบวก — ${esc(n.n)}</h3><p class="hint">ใช้ ผลึกตีบวก 1 ชิ้น (${P.inv.filter(i=>i.id==='crystal').reduce((a,b)=>a+b.q,0)} ที่มี) + Gold. +1 ถึง +4 สำเร็จ 100%. ล้มเหลวตั้งแต่ +5 ขึ้นไป ระดับลด 1 (ไม่ทำลายอุปกรณ์). เพดาน +15. อัตราและวัสดุจริงยัง TBD (S35)</p>
+    ${sl.map(s=>{const e=P.eq[s];if(!e)return `<div class="row"><div class="g"><b>${SLOTN[s]}</b><small>ไม่ได้สวมใส่</small></div></div>`;
+      const r=e.ref||0,c=refCost(r);return `<div class="row">${iconHtml('i',e.id)}<div class="g"><b>${esc(IT[e.id].n)} +${r}</b><small>→ +${r+1}: สำเร็จ ${refRate(r)}% · ${fmt(c)}g + ผลึก</small></div><button class="btn sm pri" data-a="refine" data-p="${s}" ${r>=15||P.gold<c||!cntItem('crystal')?'disabled':''}>ตีบวก</button></div>`}).join('')}`}
+  if(n.kind==='warp'){return `<h3>วาร์ป — ${esc(n.n)}</h3><p class="hint">ค่าวาร์ป 50–400g ตามระยะ. ระบบเดโมโหลดแมพทีละหนึ่ง (Zone-based)</p>${ORDER.filter(i=>i!==M.id).map(i=>{const c=i===1?0:[0,0,100,200,400,400][ORDER.indexOf(i)];return `<div class="row"><div class="g"><b>${MAPS[i].n}</b><small>Lv.${MAPS[i].lv} · ${c}g</small></div><button class="btn sm pri" data-a="warp" data-p="${i}" ${P.gold<c?'disabled':''}>วาร์ป</button></div>`}).join('')}`}
+  if(n.kind==='heal'){return `<h3>${esc(n.n)}</h3><p>พักก่อนไหม? ฟื้น HP/SP เต็มและล้างสถานะ ฟรี และบันทึกจุดเกิดที่นี่</p><button class="btn pri" data-a="heal">ฟื้นฟู + บันทึกจุดเซฟ</button>`}
+  if(n.kind==='hunt'){
+    const open=Object.keys(MON).filter(k=>!MON[k].boss&&!P.hunt.act.some(h=>h.m===k));
+    return `<h3>Hunt Board — ${esc(n.n)}</h3><div class="mut">Hunt Point: <b class="gold">${P.hunt.pts}</b> · รับได้ครั้งละ 3 ภารกิจ</div>
+    <h3>ภารกิจที่รับอยู่</h3>${P.hunt.act.length?P.hunt.act.map((h,i)=>`<div class="row"><div class="g"><b>ล่า ${MON[h.m].n} ${h.k}/${h.n}</b>${bar(h.k/h.n*100,'var(--exp)')}<small>รางวัล ${fmt(h.gold)}g + ${h.hp} HP</small></div><button class="btn sm pri" data-a="hclaim" data-p="${i}" ${h.k>=h.n?'':'disabled'}>รับรางวัล</button><button class="btn sm" data-a="hdrop" data-p="${i}">ยกเลิก</button></div>`).join(''):'<p class="mut">ไม่มี</p>'}
+    <h3>ภารกิจใหม่</h3>${open.map(k=>{const d=MON[k],nn=d.lv<10?15:20;return `<div class="row"><span class="ic sm" style="background:${ELC[d.el]}">${esc(d.n[0])}</span><div class="g"><b>${d.n} <span class="mut">Lv.${d.lv}</span></b><small>ล่า ${nn} ตัว · ${fmt(d.lv*nn*10)}g + ${Math.ceil(nn/2)} Hunt Point</small></div><button class="btn sm" data-a="haccept" data-p="${k}" ${P.hunt.act.length>=3?'disabled':''}>รับ</button></div>`}).join('')}`}
+  if(n.kind==='awake'){
+    const nx=P.awake,req=AWK[nx];if(!req)return `<h3>${esc(n.n)}</h3><p>คุณอเวคครบทุกขั้นแล้ว</p>`;
+    const ok=P.lv>=req[0]&&P.jlv>=req[1],seals=cntItem('trial_seal'),need=15;
+    return `<h3>${esc(n.n)} — Awakening ${nx+1}</h3><p>ผู้ที่ถูกเลือกจะปลุกพลังได้สามครั้ง. คุณต้องมี Base ≥ ${req[0]}, Job ≥ ${req[1]} และพิสูจน์ตัวด้วย <b>ตราทดสอบ ${need} ชิ้น</b> (ดรอปจากมอนสเตอร์ Lv.15+ ในถ้ำหมาป่า/สุสาน).</p>
+    <div class="stat"><span>Base ${P.lv}/${req[0]}</span><b class="${P.lv>=req[0]?'ok':'bad'}">${P.lv>=req[0]?'ผ่าน':'ยังไม่ถึง'}</b></div>
+    <div class="stat"><span>Job ${P.jlv}/${req[1]}</span><b class="${P.jlv>=req[1]?'ok':'bad'}">${P.jlv>=req[1]?'ผ่าน':'ยังไม่ถึง'}</b></div>
+    <div class="stat"><span>ตราทดสอบ ${seals}/${need}</span><b class="${seals>=need?'ok':'bad'}">${seals>=need?'ผ่าน':'ยังไม่ครบ'}</b></div>
+    <p class="hint">เมื่ออเวค: Job Level กลับเป็น 1, Job cap เพิ่มเป็น ${JCAP[nx+1]}, Base/Status/สกิลเดิมคงอยู่, ปลดสกิลชุด ${nx===0?'Awakening I (เปิดใช้งานในเดโม)':'ใหม่ (ยังไม่มีเนื้อหาในเดโมนี้)'}. ไม่เปลี่ยนอาชีพ</p>
+    <button class="btn pri" data-a="awake" ${ok&&seals>=need?'':'disabled'} style="padding:8px 20px">เริ่มพิธี Awakening</button>`}
+  return ''}
+const ACT={
+  stat(k){const c=Math.floor((P.stats[k]-1)/10)+2;if(P.stPts<c||P.stats[k]>=99)return;P.stPts-=c;P.stats[k]++;derive();renderWin(1)},
+  resetStat(){const b=CLS[P.cls].st;let tot=P.stPts;for(const k in b){for(let v=b[k];v<P.stats[k];v++)tot+=Math.floor((v-1)/10)+2;P.stats[k]=b[k]}P.stPts=tot;renderWin(1)},
+  learn(id){const s=SK[id],r=P.skills[id]||0;if(r>=s.max||s.tier>P.awake)return;if(s.pre)for(const k in s.pre)if((P.skills[k]||0)<s.pre[k])return;
+    for(let i=s.tier;i<4;i++)if(P.pool[i]>0){P.pool[i]--;P.spent[i]++;P.skills[id]=r+1;chk('learn');if(!r&&s.kind!=='passive'&&!P.hot.some(h=>h&&h.id===id)){const f=P.hot.findIndex((h,i)=>!h&&i<8);if(f>=0)P.hot[f]={t:'s',id}}
+      if(P.auto.skills[id]===undefined)P.auto.skills[id]=true;renderHot();renderWin(1);return}},
+  resetSkill(){for(let i=0;i<4;i++)P.pool[i]+=P.spent[i];P.spent=[0,0,0,0];P.skills={};P.hot=P.hot.map(h=>h&&h.t==='s'?null:h);renderHot();renderWin(1);log('รีเซ็ตสกิลแล้ว คืนแต้มตาม tier','sys')},
+  bind(id){bindSk={t:'s',id};closeWin();log('กดช่องฮอตบาร์ด้านล่างเพื่อผูก','sys');renderHot()},
+  bindI(id){bindSk={t:'i',id};closeWin();log('กดช่องฮอตบาร์ด้านล่างเพื่อผูก','sys');renderHot()},
+  use(id){useItem(id);renderWin(1)},
+  equip(i){const e=P.inv[+i];if(!e)return;const d=IT[e.id];if(d.t==='card'){if(P.eq.card)addItem(P.eq.card.id,1);P.eq.card={id:e.id,q:1};delItem(e.id,1)}
+    else{const sl=d.slot;if(!equipOK(e,d)){log('สวมไม่ได้ (อาชีพ/เลเวลไม่ถึง)','bad');return}const old=P.eq[sl];P.inv.splice(+i,1);if(old)P.inv.push(old);P.eq[sl]=e}
+    chk('equip');derive();P.hp=Math.min(P.hp,D.maxHp);renderWin(1)},
+  unequip(sl){const e=P.eq[sl];if(!e)return;delete P.eq[sl];if(sl==='card')addItem(e.id,1);else P.inv.push(e);derive();renderWin(1)},
+  drop(i){const e=P.inv[+i];if(!e)return;P.inv.splice(+i,1);renderWin(1)},
+  auto(){toggleAuto()},
+  aset(k,el){P.auto[k]=+el.value;renderWin(1)},
+  atog(k,el){P.auto[k]=el.checked},
+  askill(id,el){P.auto.skills[id]=el.checked},
+  dset(k,el){DEV[k]=+el.value;renderWin(1)},dtog(k,el){DEV[k]=el.checked;renderWin(1)},stog(k,el){SET[k]=el.checked},sq(_,el){SET.q=el.value},
+  dlv(n){for(let i=0;i<+n&&P.lv<BCAP;i++)gainExp((needExp(P.lv)-P.exp)/DEV.expMul+1,0);renderWin(1)},
+  djob(n){for(let i=0;i<+n&&P.jlv<JCAP[P.awake];i++)gainExp(0,(needJob(P.jlv)-P.jexp)/DEV.expMul+1);renderWin(1)},
+  dgold(){P.gold+=50000;renderWin(1)},dseal(){addItem('trial_seal',15);renderWin(1)},dcrys(){addItem('crystal',10);renderWin(1)},dheal(){P.hp=D.maxHp;P.sp=D.maxSp;P.st={}},dboss(){spawnBoss()},
+  dwarp(id){closeWin();gotoMap(+id,{})},
+  save(){sto.set('roka_save_v1',JSON.stringify(P));log('บันทึกแล้ว','sys')},
+  wipe(){sto.del('roka_save_v1');location.reload()},
+  buy(id){const d=IT[id];if(P.gold<d.buy)return;if(weight()+d.w>D.maxW){log('น้ำหนักเกิน','bad');return}P.gold-=Math.round(d.buy);addItem(id,1);chk('shop');renderWin(1)},
+  buy10(id){const d=IT[id];if(P.gold<d.buy*10)return;if(weight()+d.w*10>D.maxW){log('น้ำหนักเกิน','bad');return}P.gold-=Math.round(d.buy*10);addItem(id,10);chk('shop');renderWin(1)},
+  sell(i){const e=P.inv[+i];if(!e)return;const d=IT[e.id];P.gold+=Math.round(d.p*.5);if(e.q>1&&d.t!=='eq')e.q--;else P.inv.splice(+i,1);chk('shop');renderWin(1)},
+  sellJunk(){let g=0;P.inv=P.inv.filter(e=>{const d=IT[e.id];if(d.t==='etc'&&e.id!=='trial_seal'&&d.p<2000&&d.p>0){g+=Math.round(d.p*.5)*e.q;return false}return true});P.gold+=g;log(`ขายของเก็บได้ ${fmt(g)}g`,'gain');chk('shop');renderWin(1)},
+  refine(sl){const e=P.eq[sl];if(!e)return;const r=e.ref||0,c=refCost(r);if(r>=15||P.gold<c||!cntItem('crystal'))return;P.gold-=c;delItem('crystal',1);chk('refine');
+    if(Math.random()*100<refRate(r)){e.ref=r+1;log(`ตีบวกสำเร็จ! ${IT[e.id].n} +${e.ref}`,'rare');fxs.push({k:'ring',x:P.x,y:P.y,t:now,life:800,r:60,col:'#f2c14e'})}
+    else{if(r>=5){e.ref=r-1}log(`ตีบวกล้มเหลว${r>=5?` ระดับลดเป็น +${e.ref}`:' (ไม่เสียระดับ)'}`,'bad')}derive();renderWin(1)},
+  warp(id){const c=+id===1?0:[0,0,100,200,400,400][ORDER.indexOf(+id)];if(P.gold<c)return;P.gold-=c;closeWin();gotoMap(+id,{})},
+  heal(){P.hp=D.maxHp;P.sp=D.maxSp;P.st={};P.savePt=1;log('ฟื้นฟูเต็ม และบันทึกจุดเซฟแล้ว','gain');fxs.push({k:'ring',x:P.x,y:P.y,t:now,life:800,r:50,col:'#fff'})},
+  haccept(k){if(P.hunt.act.length>=3)return;const d=MON[k],n=d.lv<10?15:20;P.hunt.act.push({m:k,n,k:0,gold:d.lv*n*10,hp:Math.ceil(n/2)});renderWin(1)},
+  hclaim(i){const h=P.hunt.act[+i];if(!h||h.k<h.n)return;P.gold+=h.gold;P.hunt.pts+=h.hp;P.hunt.act.splice(+i,1);log(`ส่งภารกิจ: +${fmt(h.gold)}g, +${h.hp} Hunt Point`,'gain');renderWin(1)},
+  hdrop(i){P.hunt.act.splice(+i,1);renderWin(1)},
+  awake(){const req=AWK[P.awake];if(P.lv<req[0]||P.jlv<req[1]||cntItem('trial_seal')<15)return;delItem('trial_seal',15);P.awake++;P.jlv=1;P.jexp=0;chk('awake');
+    lvFx('AWAKENING '+P.awake+'!','#c58bf0');log(`Awakening ${P.awake} สำเร็จ! Job Level กลับเป็น 1 (cap ${JCAP[P.awake]}) ปลดสกิลใหม่`,'rare');renderWin(1)}
+};
+function openNpc(n){if(P.auto.on)return;P.path=null;openWin(null,n)}
+
+/* ============ boot / title ============ */
+let selCls='knight',selHair=HAIRS[0],selSkin=SKINS[0];
+function portrait(c,cls,hair,skin){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.imageSmoothingEnabled=false;x.save();x.translate(32,64);x.scale(2,2);drawHuman(x,0,0,{cls,hair,skin,dir:2,t:0});x.restore()}
+function buildTitle(){
+  const L=$('#clsList');L.innerHTML='';
+  Object.keys(CLS).forEach(k=>{const c=CLS[k],b=document.createElement('button');b.type='button';b.className='cc'+(k===selCls?' sel':'');
+    b.innerHTML=`<canvas width="64" height="80"></canvas><b>${c.n}</b><small>${c.th}<br>${c.role}<br>${c.desc}</small>`;b.onclick=()=>{selCls=k;buildTitle()};L.appendChild(b);portrait(b.querySelector('canvas'),k,selHair,selSkin)});
+  const dm=document.createElement('div');dm.className='cc lock';dm.innerHTML=`<canvas width="64" height="80"></canvas><b>Abyss Demon</b><small>ปีศาจแห่งอเวจี<br>Coming Soon — เปิดหลังเปิดเกม</small>`;L.appendChild(dm);
+  const dx=dm.querySelector('canvas').getContext('2d');dx.fillStyle='#2a1030';dx.fillRect(18,20,28,50);dx.fillStyle='#8a2a50';dx.fillRect(14,14,8,10);dx.fillRect(42,14,8,10);
+  $('#swHair').innerHTML=HAIRS.map(h=>`<button type="button" style="background:${h}" class="${h===selHair?'sel':''}" data-h="${h}" aria-label="สีผม"></button>`).join('');
+  $('#swSkin').innerHTML=SKINS.map(h=>`<button type="button" style="background:${h}" class="${h===selSkin?'sel':''}" data-s="${h}" aria-label="สีผิว"></button>`).join('');
+  $('#swHair').querySelectorAll('button').forEach(b=>b.onclick=()=>{selHair=b.dataset.h;buildTitle()});
+  $('#swSkin').querySelectorAll('button').forEach(b=>b.onclick=()=>{selSkin=b.dataset.s;buildTitle()})}
+function sanitize(p){ // old saves
+  const base=newPlayer(p.cls,p.name,p.hair,p.skin);for(const k in base)if(p[k]===undefined)p[k]=base[k];
+  p.auto=Object.assign(base.auto,p.auto);p.dead=0;p.buffs={};p.st={};p.target=null;p.path=null;return p}
+function start(p){
+  P=p;$('#title').style.display='none';resize();derive();
+  M=genMap(MAPS[P.map]?P.map:1);P.map=M.id;populate();
+  if(!P.x||blk(P.x,P.y)){P.x=M.spawn.x;P.y=M.spawn.y}
+  P.hp=P.hp>0?Math.min(P.hp,D.maxHp):D.maxHp;P.sp=Math.min(P.sp||D.maxSp,D.maxSp);
+  P.spawnAt=performance.now();
+  $('#mapName').textContent=M.def.n+(M.def.safe?' · Safe':'  Lv.'+M.def.lv);
+  renderHot();renderDock();updAuto();
+  log(`ยินดีต้อนรับ ${P.name}! ล่าในทุ่งหญ้าเขียว (ประตูทางตะวันออกของเมือง) · กดปุ่ม Dev ดูเช็กลิสต์ทดสอบ`,'sys');
+  log('คลิกพื้นเพื่อเดิน · คลิกมอนสเตอร์เพื่อโจมตี · คลิก NPC เพื่อคุย','sys');
+  now=performance.now();last=performance.now()}
+$('#btnStart').onclick=()=>{const nm=($('#inName').value||'Awakener').trim().slice(0,14)||'Awakener';start(newPlayer(selCls,nm,selHair,selSkin))};
+$('#respawn').onclick=respawn;
+const saved=sto.get('roka_save_v1');
+if(saved){try{const sp=JSON.parse(saved);if(sp&&sp.cls&&CLS[sp.cls]){$('#btnLoad').style.display='inline-block';$('#btnLoad').textContent=`โหลดเซฟ: ${sp.name} Lv.${sp.lv}`;$('#btnLoad').onclick=()=>start(sanitize(sp))}}catch(e){}}
+buildTitle();resize();requestAnimationFrame(frame);
+window.__G={get P(){return P},get M(){return M},get mons(){return mons},get D(){return D},ACT,DEV,start,newPlayer,gotoMap,useSkill,useHot,findPath,toggleAuto,SK,MON,IT,drops,get fxs(){return fxs}};
+</script>
