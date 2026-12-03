@@ -428,7 +428,7 @@ function genMap(id){
   const idx=ORDER.indexOf(id);
   if(id===1){
     m.portals.push({tx:44,ty:24,to:2,label:'ทุ่งหญ้าเขียว',from:'west'});
-    m.spawn={x:24*TS,y:25*TS};
+    m.spawn={x:24*TS+16,y:27*TS+16};
     const rects=[[18,16,5,3],[26,16,5,3],[22,12,5,3],[17,31,5,3],[27,31,5,3],[22,34,5,3],[6,6,6,4],[36,6,6,4],[6,36,6,4],[36,36,6,4]];
     rects.forEach(([x,y,rw,rh])=>{for(let i=0;i<rw;i++)for(let j=0;j<rh;j++)set(x+i,y+j,3)});
     for(let k=0;k<40;k++){const x=ri(3,w-4),y=ri(3,h-4);if(Math.hypot(x-24,y-24)>13&&Math.hypot(x-44,y-24)>5)set(x,y,1)}
@@ -756,7 +756,14 @@ function updMon(m,dt){
 
 /* ============ main update ============ */
 function updP(dt){
+  updP0(dt);
+  if(P.dead||locked||cast)return;
+  for(const p of M.portals){if(dist(P,p)<26){gotoMap(p.to,{from:p.from});return}}
+  if(SET.autoLoot||P.auto.on&&P.auto.loot)for(const dr of drops){if(dist(P,dr)<30){pickup(dr);break}}
+}
+function updP0(dt){
   if(P.dead)return;
+  if(blk(P.x,P.y)){const q=freeNear(P.x/TS|0,P.y/TS|0,4);if(q){P.x=q.x;P.y=q.y}}
   const aT=now;
   // statuses
   if(P.st.poison>now&&(P.pt||0)<now){P.pt=now+1000;hurtP(Math.max(3,D.maxHp*.012),null)}
@@ -781,10 +788,10 @@ function updP(dt){
   if(tg&&!M.def.safe){
     const rng=P.queued?(SK[P.queued].range||D.rng):D.rng, d=dist(P,tg);
     if(d>rng+10){const wp=P.chasePath;if(!P.path||P.pathAt<now-500){P.path=findPath(P.x/TS|0,P.y/TS|0,tg.x/TS|0,tg.y/TS|0);P.pathAt=now}
-      if(P.path&&P.path.length){const w=P.path[0];if(Math.hypot(w.x-P.x,w.y-P.y)<6)P.path.shift();else step(w.x,w.y,spd)}else step(tg.x,tg.y,spd)}
+      if(P.path&&P.path.length){P.noPath=0;const w=P.path[0];if(Math.hypot(w.x-P.x,w.y-P.y)<6)P.path.shift();else step(w.x,w.y,spd)}else{P.noPath=(P.noPath||0)+dt;step(tg.x,tg.y,spd);if(P.noPath>1.5){P.target=null;P.noPath=0;log('เดินไปถึงเป้าหมายไม่ได้ (ติดสิ่งกีดขวาง)','bad')}}}
     else{P.path=null;
       if(P.queued){if(useSkill(P.queued,true)){}else if(!cast&&!(cd[P.queued]>now)&&P.sp<SK[P.queued].sp(P.skills[P.queued]||1)){P.queued=null}}
-      if(!cast&&now>=P.nextAtk&&!(P.skAt&&now-P.skAt<260))basicAttack(tg);
+      if(!cast&&now>=(P.nextAtk||0)&&!(P.skAt&&now-P.skAt<260))basicAttack(tg);
       if(tg.x!==P.x)P.dir=tg.x<P.x?1:0}
     return}
   if(P.path&&P.path.length){const w=P.path[0];if(Math.hypot(w.x-P.x,w.y-P.y)<6){P.path.shift();if(!P.path.length&&P.pendNpc){openNpc(P.pendNpc);P.pendNpc=null}}else step(w.x,w.y,spd)}
